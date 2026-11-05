@@ -2,7 +2,7 @@
 
 A PHP ClickHouse client. It talks to the ClickHouse HTTP interface (port 8123) by default and ships with a query builder, schema builder, migration system, and ORM, plus adapters for Laravel, ThinkPHP, Webman, Hyperf, Yii2, and Yii3.
 
-Clean layering: `Manager → ClientInterface → PoolInterface → TransportInterface`. Client flavour, connection pool, and transport protocol each sit behind an interface and can be swapped. The Native TCP protocol has its slot reserved in the transport layer but is not implemented yet.
+Clean layering: `Manager → ClientInterface → PoolInterface → TransportInterface`. Client flavour, connection pool, and transport protocol each sit behind an interface and can be swapped.
 
 [简体中文](README.md) | **English** | [한국어](docs/i18n/ko/README.md) | [Русский](docs/i18n/ru/README.md) | [Deutsch](docs/i18n/de/README.md) | [Français](docs/i18n/fr/README.md) | [Español](docs/i18n/es/README.md) | [Português](docs/i18n/pt/README.md) | [हिन्दी](docs/i18n/hi/README.md) | [العربية](docs/i18n/ar/README.md) | [বাংলা](docs/i18n/bn/README.md) | [Bahasa Indonesia](docs/i18n/id/README.md) | [日本語](docs/i18n/ja/README.md)
 
@@ -45,8 +45,7 @@ clickhouse-php/
 │   │   └── NoPool.php                  # classic FPM mode
 │   ├── Transport/                      # transport layer
 │   │   ├── TransportInterface.php      # send / close
-│   │   ├── HttpTransport.php           # Guzzle HTTP, parameter binding, FORMAT JSON
-│   │   └── TcpTransport.php            # Native TCP (planned)
+│   │   └── HttpTransport.php           # Guzzle HTTP, parameter binding, FORMAT JSON
 │   ├── Support/                        # Config / Quoter / Arr / Pet
 │   ├── Exceptions/                     # exception hierarchy (1 base + 4 subclasses)
 │   ├── Laravel/                        # ServiceProvider · Facade · Artisan commands
@@ -73,7 +72,7 @@ Six layers, each depending only on the abstract interface of the layer below:
 | Builder | Assembles queries and DDL without IO | `Query\Builder`, `Schema\Builder`, `ORM\Model`, `Migration\Migrator` |
 | Client | Multi-connection management and execution entry | `Manager`, `HttpClient`, `PooledClient` |
 | Pool | Connection reuse and concurrency ceiling | `PoolInterface`, `AbstractPool`, `NoPool` |
-| Transport | Protocol encoding and error mapping | `HttpTransport`, `TcpTransport` (planned) |
+| Transport | Protocol encoding and error mapping | `HttpTransport` |
 | Support | Config, quoting, exceptions, logging | `Support\*`, `Exceptions\*`, PSR-3 `LoggerInterface` |
 
 ## Features
@@ -123,9 +122,9 @@ $config = [
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',        // 'http' (recommended) or 'native' (WIP)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,          // HTTP port, 9000 for Native
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -307,7 +306,6 @@ php artisan vendor:publish --tag=clickhouse-config
 use Erikwang2013\ClickHouse\Laravel\Facades\ClickHouse;
 
 ClickHouse::table('logs')->where('level', 'error')->get();
-ClickHouse::connection('native')->select('SELECT * FROM logs LIMIT 10');
 ```
 
 Artisan commands:
@@ -516,9 +514,9 @@ An `Expression` can be passed to `select()` (inside the array), `where()`, `prew
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',     // http (recommended) | native (WIP)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,       // HTTP 8123, Native 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -573,7 +571,7 @@ try {
 | `CLICKHOUSE_USER` | default | Username |
 | `CLICKHOUSE_PASS` | — | Password |
 | `CLICKHOUSE_TIMEOUT` | 30 | Timeout (seconds) |
-| `CLICKHOUSE_HTTPS` | false | Use HTTPS |
+| `CLICKHOUSE_HTTPS` | false | Use HTTPS (password is plaintext when false) |
 | `CLICKHOUSE_DRIVER` | http | Driver type |
 | `CLICKHOUSE_POOL_MIN` | 2 | Min connections |
 | `CLICKHOUSE_POOL_MAX` | 16 | Max connections |

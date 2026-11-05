@@ -2,7 +2,7 @@
   <title id="lifeTitle">Siklus Hidup clickhouse-php</title>
   <desc id="lifeDesc">Siklus hidup query sembilan langkah: inisialisasi, ambil klien, bangun, kompilasi, ambil koneksi pool, kirim, urai, konsumsi, kembalikan; di kanan exception tiap tahap; di bawah siklus hidup migrasi.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}

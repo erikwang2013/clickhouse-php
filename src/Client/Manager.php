@@ -108,6 +108,17 @@ class Manager
         }
 
         $connConfig = new Config($connections[$name]);
+
+        // HTTP 下凭据是明文；只告警不阻断，私网/本地 ClickHouse 仍可正常用。
+        if ($connConfig->get('driver', 'http') === 'http'
+            && !$connConfig->get('https', false)
+            && (string) $connConfig->get('password', '') !== ''
+        ) {
+            $this->logger?->warning(
+                'ClickHouse password is sent over plain HTTP; enable https (config https=true / CLICKHOUSE_HTTPS=1) or use a trusted network.'
+            );
+        }
+
         $pool = $this->createPool($connConfig);
 
         if ($pool !== null) {
@@ -179,7 +190,6 @@ class Manager
 
         return match ($driver) {
             'http' => new HttpTransport($config),
-            'native', 'tcp' => throw new ConnectionException('Native TCP transport not yet implemented. Use HTTP driver.'),
             default => throw new ConnectionException("Unsupported ClickHouse driver [{$driver}]."),
         };
     }

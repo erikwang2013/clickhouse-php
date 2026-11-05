@@ -2,7 +2,7 @@
   <title id="lifeTitle">Ciclo de vida de clickhouse-php</title>
   <desc id="lifeDesc">Ciclo de vida de una consulta en nueve pasos: inicialización, obtención del cliente, construcción, compilación, toma de conexión del pool, envío, análisis, consumo y devolución; a la derecha, las excepciones que puede lanzar cada etapa; abajo, el ciclo de vida de las migraciones.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}

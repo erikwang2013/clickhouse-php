@@ -2,7 +2,7 @@
   <title id="lifeTitle">clickhouse-php lifecycle</title>
   <desc id="lifeDesc">Nine-step query lifecycle: initialize, get client, build, compile, take pool connection, send, parse, consume, return; the right column lists exceptions each stage may throw; the bottom shows the migration lifecycle.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}

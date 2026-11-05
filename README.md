@@ -4,7 +4,7 @@
 
 PHP ClickHouse 客户端。默认通过 ClickHouse HTTP 接口（8123 端口）通信，内置查询构建器、Schema Builder、迁移系统与 ORM，并适配 Laravel、ThinkPHP、Webman、Hyperf、Yii2、Yii3。
 
-分层解耦：`Manager → ClientInterface → PoolInterface → TransportInterface`，客户端形态、连接池、传输协议各自面向接口，均可替换。Native TCP 协议已在传输层预留位置，尚未实现。
+分层解耦：`Manager → ClientInterface → PoolInterface → TransportInterface`，客户端形态、连接池、传输协议各自面向接口，均可替换。
 
 **简体中文** | [English](README_EN.md) | [한국어](docs/i18n/ko/README.md) | [Русский](docs/i18n/ru/README.md) | [Deutsch](docs/i18n/de/README.md) | [Français](docs/i18n/fr/README.md) | [Español](docs/i18n/es/README.md) | [Português](docs/i18n/pt/README.md) | [हिन्दी](docs/i18n/hi/README.md) | [العربية](docs/i18n/ar/README.md) | [বাংলা](docs/i18n/bn/README.md) | [Bahasa Indonesia](docs/i18n/id/README.md) | [日本語](docs/i18n/ja/README.md)
 
@@ -47,8 +47,7 @@ clickhouse-php/
 │   │   └── NoPool.php                  # FPM 传统模式
 │   ├── Transport/                      # 传输层
 │   │   ├── TransportInterface.php      # send / close
-│   │   ├── HttpTransport.php           # Guzzle HTTP，参数绑定与 FORMAT JSON
-│   │   └── TcpTransport.php            # Native TCP（规划中）
+│   │   └── HttpTransport.php           # Guzzle HTTP，参数绑定与 FORMAT JSON
 │   ├── Support/                        # Config / Quoter / Arr / Pet
 │   ├── Exceptions/                     # 异常体系（1 个基类 + 4 个子类）
 │   ├── Laravel/                        # ServiceProvider · Facade · Artisan 命令
@@ -75,7 +74,7 @@ clickhouse-php/
 | 构建层 | 拼装查询与 DDL，不产生 IO | `Query\Builder`、`Schema\Builder`、`ORM\Model`、`Migration\Migrator` |
 | 客户端层 | 多连接管理与执行入口 | `Manager`、`HttpClient`、`PooledClient` |
 | 连接池层 | 连接复用与并发上限 | `PoolInterface`、`AbstractPool`、`NoPool` |
-| 传输层 | 协议编解码与错误映射 | `HttpTransport`、`TcpTransport`（规划中） |
+| 传输层 | 协议编解码与错误映射 | `HttpTransport` |
 | 支撑层 | 配置、转义、异常、日志 | `Support\*`、`Exceptions\*`、PSR-3 `LoggerInterface` |
 
 ## 功能设计
@@ -126,9 +125,9 @@ $config = [
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',        // http（推荐）或 native（开发中）
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,          // HTTP 端口, Native 用 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -314,7 +313,6 @@ php artisan vendor:publish --tag=clickhouse-config
 use Erikwang2013\ClickHouse\Laravel\Facades\ClickHouse;
 
 ClickHouse::table('logs')->where('level', 'error')->get();
-ClickHouse::connection('native')->select('SELECT * FROM logs LIMIT 10');
 ```
 
 Artisan 命令：
@@ -523,9 +521,9 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',     // http（推荐）| native（开发中）
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,       // HTTP 8123, Native 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -555,7 +553,7 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
 | `CLICKHOUSE_USER` | default | 用户名 |
 | `CLICKHOUSE_PASS` | — | 密码 |
 | `CLICKHOUSE_TIMEOUT` | 30 | 连接超时(秒) |
-| `CLICKHOUSE_HTTPS` | false | 是否走 HTTPS |
+| `CLICKHOUSE_HTTPS` | false | 是否走 HTTPS（false 时密码以明文传输） |
 | `CLICKHOUSE_DRIVER` | http | 驱动类型 |
 | `CLICKHOUSE_POOL_MIN` | 2 | 最小连接数 |
 | `CLICKHOUSE_POOL_MAX` | 16 | 最大连接数 |

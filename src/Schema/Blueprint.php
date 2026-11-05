@@ -7,6 +7,10 @@
 
 namespace Erikwang2013\ClickHouse\Schema;
 
+/**
+ * 表定义。engine/partitionBy/orderBy/primaryKey/sampleBy/ttl 接收原生 SQL 片段，
+ * 以及 array()/nullable() 等的类型字符串，这些位置禁止传入用户输入。
+ */
 class Blueprint
 {
     public array $columns = [];

@@ -67,14 +67,6 @@ namespace Erikwang2013\ClickHouse\Tests\Client {
                     'password' => '',
                     'database' => 'default',
                 ],
-                'native' => [
-                    'driver' => 'tcp',
-                    'host' => 'localhost',
-                    'port' => 9000,
-                    'username' => 'default',
-                    'password' => '',
-                    'database' => 'default',
-                ],
             ],
         ];
 
@@ -431,6 +423,37 @@ namespace Erikwang2013\ClickHouse\Tests\Client {
             $config = require __DIR__ . '/../../src/ThinkPHP/config/clickhouse.php';
 
             $this->assertFalse($config['connections'][$config['default']]['https']);
+        }
+
+        public function testWarnsWhenPasswordIsSentOverPlainHttp(): void
+        {
+            $logger = new class extends \Psr\Log\AbstractLogger {
+                public array $messages = [];
+
+                public function log($level, $message, array $context = []): void
+                {
+                    $this->messages[] = $level . ': ' . $message;
+                }
+            };
+
+            $manager = new Manager([
+                'default' => 'clickhouse',
+                'connections' => [
+                    'clickhouse' => [
+                        'driver' => 'http',
+                        'host' => 'localhost',
+                        'port' => 8123,
+                        'password' => 'secret',
+                    ],
+                ],
+            ], $logger);
+
+            $manager->connection();
+
+            $this->assertSame(
+                'warning: ClickHouse password is sent over plain HTTP; enable https (config https=true / CLICKHOUSE_HTTPS=1) or use a trusted network.',
+                $logger->messages[0],
+            );
         }
     }
 }

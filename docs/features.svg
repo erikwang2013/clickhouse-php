@@ -2,7 +2,7 @@
   <title id="featTitle">clickhouse-php 功能设计</title>
   <desc id="featDesc">六大功能模块：查询构建器、Schema Builder、迁移系统、ORM、多连接与连接池、框架集成，以及安全与异常体系。</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}
@@ -133,5 +133,5 @@
   <text class="bl" x="500" y="696">ClickHouseException 为基类，共四类子异常</text>
   <text class="bl" x="500" y="712">Connection（含 Timeout）· Query（getSql）· Pool</text>
 
-  <text class="sub ctr" x="450" y="754">以上均为已实现能力；JOIN / HAVING 子句与 Native TCP 协议为后续规划</text>
+  <text class="sub ctr" x="450" y="754">以上均为已实现能力；JOIN / HAVING 子句为后续规划</text>
 </svg>

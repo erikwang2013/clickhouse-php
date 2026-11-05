@@ -2,7 +2,7 @@
   <title id="archTitle">Architecture de clickhouse-php</title>
   <desc id="archDesc">Architecture en six couches : entrée, construction, client, pool de connexions, transport et support, appelant ClickHouse Server de haut en bas.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .lt{font-size:15px;font-weight:700}
@@ -130,12 +130,9 @@
   <text class="ls" x="72" y="576">Encodage · Erreurs</text>
   <rect class="bx" x="216" y="534" width="150" height="52" rx="10"/>
   <text class="n ctr" x="291" y="565">TransportInterface</text>
-  <rect class="bx" x="396" y="534" width="280" height="52" rx="10"/>
-  <text class="n ctr" x="536" y="557">HttpTransport</text>
-  <text class="d ctr" x="536" y="574">Guzzle · paramètres liés · FORMAT JSON</text>
-  <rect class="bx" x="706" y="534" width="138" height="52" rx="10"/>
-  <text class="n ctr" x="775" y="557">TcpTransport</text>
-  <text class="d ctr" x="775" y="574">Non implémenté</text>
+  <rect class="bx" x="396" y="534" width="448" height="52" rx="10"/>
+  <text class="n ctr" x="620" y="557">HttpTransport</text>
+  <text class="d ctr" x="620" y="574">Guzzle · paramètres liés · FORMAT JSON</text>
 
   <line class="link" x1="450" y1="606" x2="450" y2="622" marker-end="url(#arw)"/>
 
@@ -162,7 +159,7 @@
   <text class="y" x="72" y="778">Serveur</text>
   <text class="y2" x="72" y="796">Server</text>
   <text class="w ctr" x="546" y="778">ClickHouse Server</text>
-  <text class="w2 ctr" x="546" y="798">HTTP :8123 supporté ｜ Native TCP :9000 prévu</text>
+  <text class="w2 ctr" x="546" y="798">HTTP :8123</text>
 
   <text class="sub ctr" x="450" y="856">Dépendances à sens unique, implémentations remplaçables (Manager → ClientInterface → PoolInterface → TransportInterface)</text>
 </svg>

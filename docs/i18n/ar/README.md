@@ -2,7 +2,7 @@
 
 عميل ClickHouse لـ PHP. يتواصل افتراضيًا عبر واجهة ClickHouse HTTP (المنفذ 8123)، ويتضمن منشئ استعلامات وSchema Builder ونظام مهاجرات وORM، مع دعم Laravel وThinkPHP وWebman وHyperf وYii2 وYii3.
 
-فصل طَبَقي: `Manager → ClientInterface → PoolInterface → TransportInterface`، إذ يستند شكل العميل وحوض الاتصالات وبروتوكول النقل كلٌّ إلى واجهته الخاصة، ويمكن استبدالها جميعًا. بروتوكول Native TCP له موضع محجوز في طبقة النقل، لكنه لم يُنفَّذ بعد.
+فصل طَبَقي: `Manager → ClientInterface → PoolInterface → TransportInterface`، إذ يستند شكل العميل وحوض الاتصالات وبروتوكول النقل كلٌّ إلى واجهته الخاصة، ويمكن استبدالها جميعًا.
 
 [简体中文](../../../README.md) | [English](../../../README_EN.md) | [한국어](../ko/README.md) | [Русский](../ru/README.md) | [Deutsch](../de/README.md) | [Français](../fr/README.md) | [Español](../es/README.md) | [Português](../pt/README.md) | [हिन्दी](../hi/README.md) | **العربية** | [বাংলা](../bn/README.md) | [Bahasa Indonesia](../id/README.md) | [日本語](../ja/README.md)
 
@@ -45,8 +45,7 @@ clickhouse-php/
 │   │   └── NoPool.php                  # النمط التقليدي FPM
 │   ├── Transport/                      # طبقة النقل
 │   │   ├── TransportInterface.php      # send / close
-│   │   ├── HttpTransport.php           # Guzzle HTTP، ربط المعاملات وFORMAT JSON
-│   │   └── TcpTransport.php            # Native TCP (قيد التخطيط)
+│   │   └── HttpTransport.php           # Guzzle HTTP، ربط المعاملات وFORMAT JSON
 │   ├── Support/                        # Config / Quoter / Arr / Pet
 │   ├── Exceptions/                     # منظومة الاستثناءات (صنف أساسي واحد + 4 أصناف فرعية)
 │   ├── Laravel/                        # ServiceProvider · Facade · أوامر Artisan
@@ -73,7 +72,7 @@ clickhouse-php/
 | طبقة البناء | تجميع الاستعلامات وDDL، دون إنتاج IO | `Query\Builder`، `Schema\Builder`، `ORM\Model`، `Migration\Migrator` |
 | طبقة العميل | إدارة اتصالات متعددة ومدخل التنفيذ | `Manager`، `HttpClient`، `PooledClient` |
 | طبقة حوض الاتصالات | إعادة استخدام الاتصالات وحد التزامن | `PoolInterface`، `AbstractPool`، `NoPool` |
-| طبقة النقل | ترميز البروتوكول وفك ترميزه وتعيين الأخطاء | `HttpTransport`، `TcpTransport` (قيد التخطيط) |
+| طبقة النقل | ترميز البروتوكول وفك ترميزه وتعيين الأخطاء | `HttpTransport` |
 | الطبقة الداعمة | الإعداد والتهريب والاستثناءات والسجلات | `Support\*`، `Exceptions\*`، PSR-3 `LoggerInterface` |
 
 ## تصميم الوظائف
@@ -124,9 +123,9 @@ $config = [
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',        // http (موصى به) أو native (قيد التطوير)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,          // منفذ HTTP، ولـ Native يُستخدم 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -312,7 +311,6 @@ php artisan vendor:publish --tag=clickhouse-config
 use Erikwang2013\ClickHouse\Laravel\Facades\ClickHouse;
 
 ClickHouse::table('logs')->where('level', 'error')->get();
-ClickHouse::connection('native')->select('SELECT * FROM logs LIMIT 10');
 ```
 
 أوامر Artisan:
@@ -521,9 +519,9 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',     // http (موصى به) | native (قيد التطوير)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,       // HTTP 8123، وNative 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -553,7 +551,7 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
 | `CLICKHOUSE_USER` | default | اسم المستخدم |
 | `CLICKHOUSE_PASS` | — | كلمة المرور |
 | `CLICKHOUSE_TIMEOUT` | 30 | مهلة الاتصال (ثانية) |
-| `CLICKHOUSE_HTTPS` | false | هل يُستخدم HTTPS |
+| `CLICKHOUSE_HTTPS` | false | هل يُستخدم HTTPS (كلمة المرور تُنقل نصًا صريحًا عند false) |
 | `CLICKHOUSE_DRIVER` | http | نوع المشغّل |
 | `CLICKHOUSE_POOL_MIN` | 2 | الحد الأدنى للاتصالات |
 | `CLICKHOUSE_POOL_MAX` | 16 | الحد الأقصى للاتصالات |

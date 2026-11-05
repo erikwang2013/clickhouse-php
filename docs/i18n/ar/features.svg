@@ -2,7 +2,7 @@
   <title id="featTitle">clickhouse-php تصميم الوظائف</title>
   <desc id="featDesc">ست وحدات وظيفية: منشئ الاستعلامات، وSchema Builder، ونظام المهاجرات، وORM، والاتصالات المتعددة وحوض الاتصالات، وتكامل الأطر، إضافة إلى الأمان ومنظومة الاستثناءات.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}
@@ -133,5 +133,5 @@
   <text class="bl" x="500" y="696">⁦ClickHouseException ⁩صنف أساسي، وله أربعة أصناف فرعية</text>
   <text class="bl" x="500" y="712">⁦Connection (⁩مع⁦ Timeout) ⁩·⁦ Query (getSql) ⁩·⁦ Pool⁩</text>
 
-  <text class="sub ctr" x="450" y="754">جميع ما سبق قدرات منفَّذة؛ أما جملتا⁦ JOIN / HAVING ⁩وبروتوكول⁦ Native TCP ⁩فمخطط لهما لاحقًا</text>
+  <text class="sub ctr" x="450" y="754">جميع ما سبق قدرات منفَّذة؛ أما جملتا⁦ JOIN / HAVING ⁩فمخطط لهما لاحقًا</text>
 </svg>

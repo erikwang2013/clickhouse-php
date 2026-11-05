@@ -51,6 +51,9 @@ class Builder
         return $this;
     }
 
+    /**
+     * 原生 SELECT 片段，原样拼进 SQL；禁止传入用户输入。
+     */
     public function selectRaw(string $expression): static
     {
         $this->columns[] = new Expression($expression);
@@ -154,6 +157,9 @@ class Builder
         return $this;
     }
 
+    /**
+     * 原生 WHERE 片段，原样拼进 SQL；禁止传入用户输入，带值条件请用 where()。
+     */
     public function whereRaw(string $sql, string $boolean = 'and'): static
     {
         $this->wheres[] = ['raw', $sql, null, null, $boolean];

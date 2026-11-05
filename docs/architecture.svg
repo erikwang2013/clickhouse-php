@@ -2,7 +2,7 @@
   <title id="archTitle">clickhouse-php 架构设计</title>
   <desc id="archDesc">六层架构：入口层、构建层、客户端层、连接池层、传输层、支撑层，自上而下调用 ClickHouse Server。</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .lt{font-size:15px;font-weight:700}
@@ -130,12 +130,9 @@
   <text class="ls" x="72" y="576">Transport</text>
   <rect class="bx" x="216" y="534" width="150" height="52" rx="10"/>
   <text class="n ctr" x="291" y="565">TransportInterface</text>
-  <rect class="bx" x="396" y="534" width="280" height="52" rx="10"/>
-  <text class="n ctr" x="536" y="557">HttpTransport</text>
-  <text class="d ctr" x="536" y="574">Guzzle · 参数绑定 · FORMAT JSON</text>
-  <rect class="bx" x="706" y="534" width="138" height="52" rx="10"/>
-  <text class="n ctr" x="775" y="557">TcpTransport</text>
-  <text class="d ctr" x="775" y="574">规划中（未实现）</text>
+  <rect class="bx" x="396" y="534" width="448" height="52" rx="10"/>
+  <text class="n ctr" x="620" y="557">HttpTransport</text>
+  <text class="d ctr" x="620" y="574">Guzzle · 参数绑定 · FORMAT JSON</text>
 
   <line class="link" x1="450" y1="606" x2="450" y2="622" marker-end="url(#arw)"/>
 
@@ -162,7 +159,7 @@
   <text class="y" x="72" y="778">服务端</text>
   <text class="y2" x="72" y="796">Server</text>
   <text class="w ctr" x="546" y="778">ClickHouse Server</text>
-  <text class="w2 ctr" x="546" y="798">HTTP :8123 已支持 ｜ Native TCP :9000 规划中</text>
+  <text class="w2 ctr" x="546" y="798">HTTP :8123</text>
 
   <text class="sub ctr" x="450" y="856">依赖方向单一：上层依赖抽象接口，下层实现可替换（Manager → ClientInterface → PoolInterface → TransportInterface）</text>
 </svg>

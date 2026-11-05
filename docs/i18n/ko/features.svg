@@ -2,7 +2,7 @@
   <title id="featTitle">clickhouse-php 기능 설계</title>
   <desc id="featDesc">6대 기능 모듈: 쿼리 빌더, Schema Builder, 마이그레이션 시스템, ORM, 다중 연결과 커넥션 풀, 프레임워크 통합, 그리고 보안과 예외 체계.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}
@@ -133,5 +133,5 @@
   <text class="bl" x="500" y="696">ClickHouseException 이 기반 클래스, 하위 예외 4종</text>
   <text class="bl" x="500" y="712">Connection(Timeout 포함) · Query(getSql) · Pool</text>
 
-  <text class="sub ctr" x="450" y="754">위 항목은 모두 구현된 기능이며, JOIN / HAVING 절과 Native TCP 프로토콜은 향후 계획입니다</text>
+  <text class="sub ctr" x="450" y="754">위 항목은 모두 구현된 기능이며, JOIN / HAVING 절은 향후 계획입니다</text>
 </svg>

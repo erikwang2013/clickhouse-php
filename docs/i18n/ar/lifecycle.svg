@@ -2,7 +2,7 @@
   <title id="lifeTitle">clickhouse-php دورة الحياة</title>
   <desc id="lifeDesc">دورة حياة الاستعلام في تسع خطوات: التهيئة، جلب العميل، البناء، الترجمة، أخذ اتصال من الحوض، الإرسال، التحليل، الاستهلاك، الإعادة؛ وعلى اليمين الاستثناءات المحتملة في كل مرحلة؛ وفي الأسفل دورة حياة المهاجرات.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}

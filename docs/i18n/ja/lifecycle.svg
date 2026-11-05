@@ -2,7 +2,7 @@
   <title id="lifeTitle">clickhouse-php ライフサイクル</title>
   <desc id="lifeDesc">クエリライフサイクルの 9 ステップ：初期化、クライアント取得、構築、コンパイル、プールから接続取得、送信、解析、消費、返却。右側は各段階で発生しうる例外。下部はマイグレーションのライフサイクル。</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}

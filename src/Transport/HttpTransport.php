@@ -177,9 +177,10 @@ class HttpTransport implements TransportInterface, StreamingTransportInterface
     {
         $sql = ltrim($sql);
 
-        // 跳过前导注释，否则 /* x */ SELECT 会被误判成非查询语句
+        // 跳过前导注释，否则 /* x */ SELECT 会被误判成非查询语句。
+        // ClickHouse 的行注释有 --、#、#! 三种。
         while ($sql !== '') {
-            if (str_starts_with($sql, '--')) {
+            if (str_starts_with($sql, '--') || str_starts_with($sql, '#')) {
                 $pos = strpos($sql, "\n");
                 if ($pos === false) {
                     return false;
@@ -304,9 +305,21 @@ class HttpTransport implements TransportInterface, StreamingTransportInterface
                 continue;
             }
 
-            // 跳过 SQL 注释，避免把注释里的 ? 当成占位符
-            if ($char === '-' && $i + 1 < $length && $sql[$i + 1] === '-') {
-                $end = strpos($sql, "\n", $i + 2);
+            // 跳过 SQL 注释，避免把注释里的 ? 当成占位符。
+            // ClickHouse 的行注释有 --、#、#! 三种。
+            if ($char === '-') {
+                if ($i + 1 < $length && $sql[$i + 1] === '-') {
+                    $end = strpos($sql, "\n", $i + 2);
+                    if ($end === false) {
+                        $result .= substr($sql, $i);
+                        break;
+                    }
+                    $result .= substr($sql, $i, $end - $i + 1);
+                    $i = $end;
+                    continue;
+                }
+            } elseif ($char === '#') {
+                $end = strpos($sql, "\n", $i + 1);
                 if ($end === false) {
                     $result .= substr($sql, $i);
                     break;

@@ -2,7 +2,7 @@
 
 Klien ClickHouse untuk PHP. Secara default berkomunikasi melalui antarmuka ClickHouse HTTP (port 8123), dilengkapi query builder, Schema Builder, sistem migrasi, dan ORM bawaan, serta mendukung Laravel, ThinkPHP, Webman, Hyperf, Yii2, dan Yii3.
 
-Dekopel berlapis: `Manager → ClientInterface → PoolInterface → TransportInterface`, di mana bentuk klien, connection pool, dan protokol transport masing-masing menghadap antarmuka sehingga dapat diganti. Protokol Native TCP sudah disediakan tempatnya di lapisan transport, namun belum diimplementasikan.
+Dekopel berlapis: `Manager → ClientInterface → PoolInterface → TransportInterface`, di mana bentuk klien, connection pool, dan protokol transport masing-masing menghadap antarmuka sehingga dapat diganti.
 
 [简体中文](../../../README.md) | [English](../../../README_EN.md) | [한국어](../ko/README.md) | [Русский](../ru/README.md) | [Deutsch](../de/README.md) | [Français](../fr/README.md) | [Español](../es/README.md) | [Português](../pt/README.md) | [हिन्दी](../hi/README.md) | [العربية](../ar/README.md) | [বাংলা](../bn/README.md) | **Bahasa Indonesia** | [日本語](../ja/README.md)
 
@@ -45,8 +45,7 @@ clickhouse-php/
 │   │   └── NoPool.php                  # Mode tradisional FPM
 │   ├── Transport/                      # Lapisan transport
 │   │   ├── TransportInterface.php      # send / close
-│   │   ├── HttpTransport.php           # Guzzle HTTP, pengikatan parameter dan FORMAT JSON
-│   │   └── TcpTransport.php            # Native TCP (direncanakan)
+│   │   └── HttpTransport.php           # Guzzle HTTP, pengikatan parameter dan FORMAT JSON
 │   ├── Support/                        # Config / Quoter / Arr / Pet
 │   ├── Exceptions/                     # Hierarki exception (1 kelas dasar + 4 subkelas)
 │   ├── Laravel/                        # ServiceProvider · Facade · perintah Artisan
@@ -73,7 +72,7 @@ Terbagi menjadi enam lapisan dari atas ke bawah, setiap lapisan hanya bergantung
 | Lapisan konstruksi | Menyusun query dan DDL, tanpa IO | `Query\Builder`, `Schema\Builder`, `ORM\Model`, `Migration\Migrator` |
 | Lapisan klien | Manajemen multi-koneksi dan pintu masuk eksekusi | `Manager`, `HttpClient`, `PooledClient` |
 | Lapisan pool | Pemakaian ulang koneksi dan batas konkurensi | `PoolInterface`, `AbstractPool`, `NoPool` |
-| Lapisan transport | Enkode-dekode protokol dan pemetaan error | `HttpTransport`, `TcpTransport` (direncanakan) |
+| Lapisan transport | Enkode-dekode protokol dan pemetaan error | `HttpTransport` |
 | Lapisan pendukung | Konfigurasi, escaping, exception, log | `Support\*`, `Exceptions\*`, PSR-3 `LoggerInterface` |
 
 ## Desain Fitur
@@ -124,9 +123,9 @@ $config = [
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',        // http (disarankan) atau native (dalam pengembangan)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,          // Port HTTP, Native memakai 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -312,7 +311,6 @@ php artisan vendor:publish --tag=clickhouse-config
 use Erikwang2013\ClickHouse\Laravel\Facades\ClickHouse;
 
 ClickHouse::table('logs')->where('level', 'error')->get();
-ClickHouse::connection('native')->select('SELECT * FROM logs LIMIT 10');
 ```
 
 Perintah Artisan:
@@ -521,9 +519,9 @@ Jalur berikut adalah kanal SQL mentah yang **disambung apa adanya**, jadi memasu
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',     // http (disarankan) | native (dalam pengembangan)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,       // HTTP 8123, Native 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -553,7 +551,7 @@ Tentang connection pool: konfigurasi `pool` hanya berlaku bila **tersedia kanal 
 | `CLICKHOUSE_USER` | default | Nama pengguna |
 | `CLICKHOUSE_PASS` | — | Kata sandi |
 | `CLICKHOUSE_TIMEOUT` | 30 | Timeout koneksi (detik) |
-| `CLICKHOUSE_HTTPS` | false | Apakah memakai HTTPS |
+| `CLICKHOUSE_HTTPS` | false | Apakah memakai HTTPS (password dikirim sebagai teks biasa jika false) |
 | `CLICKHOUSE_DRIVER` | http | Jenis driver |
 | `CLICKHOUSE_POOL_MIN` | 2 | Jumlah koneksi minimum |
 | `CLICKHOUSE_POOL_MAX` | 16 | Jumlah koneksi maksimum |

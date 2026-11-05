@@ -2,7 +2,7 @@
   <title id="featTitle">clickhouse-php फ़ीचर डिज़ाइन</title>
   <desc id="featDesc">छह मुख्य मॉड्यूल: Query Builder, Schema Builder, Migration सिस्टम, ORM, मल्टी-कनेक्शन और पूल, फ्रेमवर्क इंटीग्रेशन, साथ में सुरक्षा और Exception सिस्टम।</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}
@@ -133,5 +133,5 @@
   <text class="bl" x="500" y="696">ClickHouseException बेस क्लास, कुल चार सब-क्लास</text>
   <text class="bl" x="500" y="712">Connection (Timeout सहित) · Query (getSql) · Pool</text>
 
-  <text class="sub ctr" x="450" y="754">ऊपर दी गई सभी क्षमताएँ लागू हैं; JOIN / HAVING क्लॉज़ और Native TCP प्रोटोकॉल भविष्य की योजना</text>
+  <text class="sub ctr" x="450" y="754">ऊपर दी गई सभी क्षमताएँ लागू हैं; JOIN / HAVING क्लॉज़ भविष्य की योजना</text>
 </svg>

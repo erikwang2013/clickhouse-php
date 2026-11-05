@@ -2,7 +2,7 @@
 
 PHP 製 ClickHouse クライアント。デフォルトでは ClickHouse HTTP インターフェース（ポート 8123）を介して通信し、クエリビルダー、Schema Builder、マイグレーションシステム、ORM を内蔵し、Laravel、ThinkPHP、Webman、Hyperf、Yii2、Yii3 に対応しています。
 
-階層は疎結合：`Manager → ClientInterface → PoolInterface → TransportInterface`。クライアント形態、コネクションプール、トランスポートプロトコルはそれぞれインターフェース指向で、いずれも差し替え可能です。Native TCP プロトコルはトランスポート層に場所を確保済みですが、未実装です。
+階層は疎結合：`Manager → ClientInterface → PoolInterface → TransportInterface`。クライアント形態、コネクションプール、トランスポートプロトコルはそれぞれインターフェース指向で、いずれも差し替え可能です。
 
 [简体中文](../../../README.md) | [English](../../../README_EN.md) | [한국어](../ko/README.md) | [Русский](../ru/README.md) | [Deutsch](../de/README.md) | [Français](../fr/README.md) | [Español](../es/README.md) | [Português](../pt/README.md) | [हिन्दी](../hi/README.md) | [العربية](../ar/README.md) | [বাংলা](../bn/README.md) | [Bahasa Indonesia](../id/README.md) | **日本語**
 
@@ -45,8 +45,7 @@ clickhouse-php/
 │   │   └── NoPool.php                  # FPM 従来モード
 │   ├── Transport/                      # トランスポート層
 │   │   ├── TransportInterface.php      # send / close
-│   │   ├── HttpTransport.php           # Guzzle HTTP、パラメータバインドと FORMAT JSON
-│   │   └── TcpTransport.php            # Native TCP（計画中）
+│   │   └── HttpTransport.php           # Guzzle HTTP、パラメータバインドと FORMAT JSON
 │   ├── Support/                        # Config / Quoter / Arr / Pet
 │   ├── Exceptions/                     # 例外体系（基底 1 つ + サブ 4 つ）
 │   ├── Laravel/                        # ServiceProvider · Facade · Artisan コマンド
@@ -73,7 +72,7 @@ clickhouse-php/
 | 構築層 | クエリと DDL の組み立て、IO は発生しない | `Query\Builder`、`Schema\Builder`、`ORM\Model`、`Migration\Migrator` |
 | クライアント層 | マルチ接続管理と実行の入口 | `Manager`、`HttpClient`、`PooledClient` |
 | プール層 | 接続の再利用と同時実行の上限 | `PoolInterface`、`AbstractPool`、`NoPool` |
-| トランスポート層 | プロトコルの符号化とエラー変換 | `HttpTransport`、`TcpTransport`（計画中） |
+| トランスポート層 | プロトコルの符号化とエラー変換 | `HttpTransport` |
 | サポート層 | 設定、エスケープ、例外、ログ | `Support\*`、`Exceptions\*`、PSR-3 `LoggerInterface` |
 
 ## 機能設計
@@ -124,9 +123,9 @@ $config = [
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',        // http（推奨）または native（開発中）
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,          // HTTP ポート, Native は 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -312,7 +311,6 @@ php artisan vendor:publish --tag=clickhouse-config
 use Erikwang2013\ClickHouse\Laravel\Facades\ClickHouse;
 
 ClickHouse::table('logs')->where('level', 'error')->get();
-ClickHouse::connection('native')->select('SELECT * FROM logs LIMIT 10');
 ```
 
 Artisan コマンド：
@@ -521,9 +519,9 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',     // http（推奨）| native（開発中）
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,       // HTTP 8123, Native 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -553,7 +551,7 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
 | `CLICKHOUSE_USER` | default | ユーザー名 |
 | `CLICKHOUSE_PASS` | — | パスワード |
 | `CLICKHOUSE_TIMEOUT` | 30 | 接続タイムアウト（秒） |
-| `CLICKHOUSE_HTTPS` | false | HTTPS を使うか |
+| `CLICKHOUSE_HTTPS` | false | HTTPS を使うか（false のときパスワードは平文送信） |
 | `CLICKHOUSE_DRIVER` | http | ドライバ種別 |
 | `CLICKHOUSE_POOL_MIN` | 2 | 最小接続数 |
 | `CLICKHOUSE_POOL_MAX` | 16 | 最大接続数 |

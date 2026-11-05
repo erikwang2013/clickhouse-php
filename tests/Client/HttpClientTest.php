@@ -178,7 +178,7 @@ class HttpClientTest extends TestCase
         }
     }
 
-    public function testLoggerReceivesTruncatedSqlForHugeInserts(): void
+    public function testLoggerReceivesTruncatedSqlForHugeQueries(): void
     {
         $logger = new class extends \Psr\Log\AbstractLogger {
             public array $messages = [];
@@ -193,11 +193,37 @@ class HttpClientTest extends TestCase
         $transport->shouldReceive('send')->andReturn(['rows' => []]);
 
         $client = new HttpClient($transport, new Config([]), $logger);
-        $client->insert('t', array_fill(0, 1000, ['a' => str_repeat('x', 200)]));
+        $client->query('SELECT ' . str_repeat('x', 5000));
 
         $this->assertCount(1, $logger->messages);
         $this->assertLessThan(2100, strlen($logger->messages[0]));
         $this->assertStringContainsString('bytes total', $logger->messages[0]);
+    }
+
+    public function testLoggerDoesNotExposeInsertOrBindingValues(): void
+    {
+        $logger = new class extends \Psr\Log\AbstractLogger {
+            public array $messages = [];
+            public array $contexts = [];
+
+            public function log($level, $message, array $context = []): void
+            {
+                $this->messages[] = (string) $message;
+                $this->contexts[] = $context;
+            }
+        };
+
+        $transport = Mockery::mock(TransportInterface::class);
+        $transport->shouldReceive('send')->andReturn(['rows' => []]);
+
+        $client = new HttpClient($transport, new Config([]), $logger);
+        $client->insert('t', [['token' => 'insert-secret']]);
+        $client->query('SELECT ?', ['binding-secret']);
+
+        $this->assertStringNotContainsString('insert-secret', $logger->messages[0]);
+        $this->assertStringContainsString('values omitted', $logger->messages[0]);
+        $this->assertStringNotContainsString('binding-secret', implode(' ', $logger->messages));
+        $this->assertSame(['bindings' => 1], $logger->contexts[1]);
     }
 
     protected function tearDown(): void

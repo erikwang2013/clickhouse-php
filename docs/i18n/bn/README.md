@@ -2,7 +2,7 @@
 
 PHP ClickHouse ক্লায়েন্ট। ডিফল্টভাবে ClickHouse HTTP ইন্টারফেস (পোর্ট 8123) দিয়ে যোগাযোগ করে, এতে আছে Query Builder, Schema Builder, Migration সিস্টেম ও ORM, এবং Laravel, ThinkPHP, Webman, Hyperf, Yii2, Yii3-এর অ্যাডাপ্টার।
 
-স্তরভিত্তিক ডিকাপলিং: `Manager → ClientInterface → PoolInterface → TransportInterface`, ক্লায়েন্ট ফর্ম, Connection Pool ও Transport প্রোটোকল প্রত্যেকটি ইন্টারফেস-ভিত্তিক, সবই প্রতিস্থাপনযোগ্য। Native TCP প্রোটোকল Transport স্তরে জায়গা রাখা আছে, এখনো বাস্তবায়িত হয়নি।
+স্তরভিত্তিক ডিকাপলিং: `Manager → ClientInterface → PoolInterface → TransportInterface`, ক্লায়েন্ট ফর্ম, Connection Pool ও Transport প্রোটোকল প্রত্যেকটি ইন্টারফেস-ভিত্তিক, সবই প্রতিস্থাপনযোগ্য।
 
 [简体中文](../../../README.md) | [English](../../../README_EN.md) | [한국어](../ko/README.md) | [Русский](../ru/README.md) | [Deutsch](../de/README.md) | [Français](../fr/README.md) | [Español](../es/README.md) | [Português](../pt/README.md) | [हिन्दी](../hi/README.md) | [العربية](../ar/README.md) | **বাংলা** | [Bahasa Indonesia](../id/README.md) | [日本語](../ja/README.md)
 
@@ -45,8 +45,7 @@ clickhouse-php/
 │   │   └── NoPool.php                  # FPM প্রচলিত মোড
 │   ├── Transport/                      # Transport স্তর
 │   │   ├── TransportInterface.php      # send / close
-│   │   ├── HttpTransport.php           # Guzzle HTTP, প্যারামিটার বাইন্ডিং ও FORMAT JSON
-│   │   └── TcpTransport.php            # Native TCP (পরিকল্পিত)
+│   │   └── HttpTransport.php           # Guzzle HTTP, প্যারামিটার বাইন্ডিং ও FORMAT JSON
 │   ├── Support/                        # Config / Quoter / Arr / Pet
 │   ├── Exceptions/                     # Exception সিস্টেম (১টি বেস ক্লাস + ৪টি সাবক্লাস)
 │   ├── Laravel/                        # ServiceProvider · Facade · Artisan কমান্ড
@@ -73,7 +72,7 @@ clickhouse-php/
 | বিল্ড স্তর | কুয়েরি ও DDL তৈরি করে, কোনো IO নেই | `Query\Builder`, `Schema\Builder`, `ORM\Model`, `Migration\Migrator` |
 | ক্লায়েন্ট স্তর | মাল্টি-কানেকশন ব্যবস্থাপনা ও এক্সিকিউশন এন্ট্রি | `Manager`, `HttpClient`, `PooledClient` |
 | Connection Pool স্তর | কানেকশন পুনর্ব্যবহার ও কনকারেন্সি সীমা | `PoolInterface`, `AbstractPool`, `NoPool` |
-| Transport স্তর | প্রোটোকল এনকোড/ডিকোড ও এরর ম্যাপিং | `HttpTransport`, `TcpTransport` (পরিকল্পিত) |
+| Transport স্তর | প্রোটোকল এনকোড/ডিকোড ও এরর ম্যাপিং | `HttpTransport` |
 | সাপোর্ট স্তর | কনফিগারেশন, এস্কেপিং, Exception, লগ | `Support\*`, `Exceptions\*`, PSR-3 `LoggerInterface` |
 
 ## ফিচার ডিজাইন
@@ -124,9 +123,9 @@ $config = [
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',        // http (প্রস্তাবিত) অথবা native (উন্নয়নাধীন)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,          // HTTP পোর্ট, Native-এর জন্য 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -312,7 +311,6 @@ php artisan vendor:publish --tag=clickhouse-config
 use Erikwang2013\ClickHouse\Laravel\Facades\ClickHouse;
 
 ClickHouse::table('logs')->where('level', 'error')->get();
-ClickHouse::connection('native')->select('SELECT * FROM logs LIMIT 10');
 ```
 
 Artisan কমান্ড:
@@ -521,9 +519,9 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',     // http (প্রস্তাবিত) | native (উন্নয়নাধীন)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,       // HTTP 8123, Native 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -553,7 +551,7 @@ Connection Pool প্রসঙ্গে: `pool` কনফিগ কেবল **
 | `CLICKHOUSE_USER` | default | ইউজারনেম |
 | `CLICKHOUSE_PASS` | — | পাসওয়ার্ড |
 | `CLICKHOUSE_TIMEOUT` | 30 | কানেকশন টাইমআউট (সেকেন্ড) |
-| `CLICKHOUSE_HTTPS` | false | HTTPS ব্যবহার হবে কি না |
+| `CLICKHOUSE_HTTPS` | false | HTTPS ব্যবহার হবে কি না (false হলে পাসওয়ার্ড প্লেইনটেক্সটে যায়) |
 | `CLICKHOUSE_DRIVER` | http | ড্রাইভার টাইপ |
 | `CLICKHOUSE_POOL_MIN` | 2 | সর্বনিম্ন কানেকশন |
 | `CLICKHOUSE_POOL_MAX` | 16 | সর্বোচ্চ কানেকশন |

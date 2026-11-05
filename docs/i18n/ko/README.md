@@ -2,7 +2,7 @@
 
 PHP ClickHouse 클라이언트. 기본적으로 ClickHouse HTTP 인터페이스(8123 포트)를 통해 통신하며, 쿼리 빌더, Schema Builder, 마이그레이션 시스템, ORM을 내장하고 Laravel, ThinkPHP, Webman, Hyperf, Yii2, Yii3를 지원합니다.
 
-계층형 분리 구조: `Manager → ClientInterface → PoolInterface → TransportInterface`. 클라이언트 형태, 커넥션 풀, 전송 프로토콜이 각각 인터페이스를 향해 있어 모두 교체할 수 있습니다. Native TCP 프로토콜은 전송 계층에 자리를 마련해 두었으나 아직 구현되지 않았습니다.
+계층형 분리 구조: `Manager → ClientInterface → PoolInterface → TransportInterface`. 클라이언트 형태, 커넥션 풀, 전송 프로토콜이 각각 인터페이스를 향해 있어 모두 교체할 수 있습니다.
 
 **简体中文** | [English](../../../README_EN.md) | **한국어** | [Русский](../ru/README.md) | [Deutsch](../de/README.md) | [Français](../fr/README.md) | [Español](../es/README.md) | [Português](../pt/README.md) | [हिन्दी](../hi/README.md) | [العربية](../ar/README.md) | [বাংলা](../bn/README.md) | [Bahasa Indonesia](../id/README.md) | [日本語](../ja/README.md)
 
@@ -45,8 +45,7 @@ clickhouse-php/
 │   │   └── NoPool.php                  # FPM 전통 모드
 │   ├── Transport/                      # 전송 계층
 │   │   ├── TransportInterface.php      # send / close
-│   │   ├── HttpTransport.php           # Guzzle HTTP, 파라미터 바인딩과 FORMAT JSON
-│   │   └── TcpTransport.php            # Native TCP (계획 중)
+│   │   └── HttpTransport.php           # Guzzle HTTP, 파라미터 바인딩과 FORMAT JSON
 │   ├── Support/                        # Config / Quoter / Arr / Pet
 │   ├── Exceptions/                     # 예외 체계 (기반 클래스 1개 + 하위 클래스 4개)
 │   ├── Laravel/                        # ServiceProvider · Facade · Artisan 명령
@@ -73,7 +72,7 @@ clickhouse-php/
 | 빌드 계층 | 쿼리와 DDL 조립, IO 를 발생시키지 않음 | `Query\Builder`, `Schema\Builder`, `ORM\Model`, `Migration\Migrator` |
 | 클라이언트 계층 | 다중 연결 관리와 실행 진입점 | `Manager`, `HttpClient`, `PooledClient` |
 | 커넥션 풀 계층 | 연결 재사용과 동시성 상한 | `PoolInterface`, `AbstractPool`, `NoPool` |
-| 전송 계층 | 프로토콜 인코딩/디코딩과 오류 매핑 | `HttpTransport`, `TcpTransport`(계획 중) |
+| 전송 계층 | 프로토콜 인코딩/디코딩과 오류 매핑 | `HttpTransport` |
 | 지원 계층 | 설정, 이스케이프, 예외, 로그 | `Support\*`, `Exceptions\*`, PSR-3 `LoggerInterface` |
 
 ## 기능 설계
@@ -124,9 +123,9 @@ $config = [
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',        // http(권장) 또는 native(개발 중)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,          // HTTP 포트, Native 는 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -312,7 +311,6 @@ php artisan vendor:publish --tag=clickhouse-config
 use Erikwang2013\ClickHouse\Laravel\Facades\ClickHouse;
 
 ClickHouse::table('logs')->where('level', 'error')->get();
-ClickHouse::connection('native')->select('SELECT * FROM logs LIMIT 10');
 ```
 
 Artisan 명령:
@@ -521,9 +519,9 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',     // http(권장) | native(개발 중)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,       // HTTP 8123, Native 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -553,7 +551,7 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
 | `CLICKHOUSE_USER` | default | 사용자 이름 |
 | `CLICKHOUSE_PASS` | — | 비밀번호 |
 | `CLICKHOUSE_TIMEOUT` | 30 | 연결 타임아웃(초) |
-| `CLICKHOUSE_HTTPS` | false | HTTPS 사용 여부 |
+| `CLICKHOUSE_HTTPS` | false | HTTPS 사용 여부 (false 이면 비밀번호가 평문으로 전송됨) |
 | `CLICKHOUSE_DRIVER` | http | 드라이버 유형 |
 | `CLICKHOUSE_POOL_MIN` | 2 | 최소 연결 수 |
 | `CLICKHOUSE_POOL_MAX` | 16 | 최대 연결 수 |

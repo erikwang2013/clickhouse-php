@@ -2,7 +2,7 @@
 
 Client ClickHouse pour PHP. Communication par défaut via l'interface HTTP de ClickHouse (port 8123), avec constructeur de requêtes, Schema Builder, système de migrations et ORM intégrés, et adaptation à Laravel, ThinkPHP, Webman, Hyperf, Yii2 et Yii3.
 
-Découplage par couches : `Manager → ClientInterface → PoolInterface → TransportInterface` ; forme du client, pool de connexions et protocole de transport sont chacun définis par une interface et remplaçables. Le protocole Native TCP dispose d'un emplacement réservé dans la couche transport, mais n'est pas encore implémenté.
+Découplage par couches : `Manager → ClientInterface → PoolInterface → TransportInterface` ; forme du client, pool de connexions et protocole de transport sont chacun définis par une interface et remplaçables.
 
 [简体中文](../../../README.md) | [English](../../../README_EN.md) | [한국어](../ko/README.md) | [Русский](../ru/README.md) | [Deutsch](../de/README.md) | **Français** | [Español](../es/README.md) | [Português](../pt/README.md) | [हिन्दी](../hi/README.md) | [العربية](../ar/README.md) | [বাংলা](../bn/README.md) | [Bahasa Indonesia](../id/README.md) | [日本語](../ja/README.md)
 
@@ -45,8 +45,7 @@ clickhouse-php/
 │   │   └── NoPool.php                  # mode classique FPM
 │   ├── Transport/                      # couche transport
 │   │   ├── TransportInterface.php      # send / close
-│   │   ├── HttpTransport.php           # Guzzle HTTP, liaison des paramètres et FORMAT JSON
-│   │   └── TcpTransport.php            # Native TCP (prévu)
+│   │   └── HttpTransport.php           # Guzzle HTTP, liaison des paramètres et FORMAT JSON
 │   ├── Support/                        # Config / Quoter / Arr / Pet
 │   ├── Exceptions/                     # hiérarchie d'exceptions (1 classe de base + 4 sous-classes)
 │   ├── Laravel/                        # ServiceProvider · Facade · commandes Artisan
@@ -73,7 +72,7 @@ Six couches de haut en bas, chacune ne dépendant que de l'interface abstraite d
 | Construction | Assemble requêtes et DDL, sans produire d'IO | `Query\Builder`, `Schema\Builder`, `ORM\Model`, `Migration\Migrator` |
 | Client | Gestion multi-connexion et point d'exécution | `Manager`, `HttpClient`, `PooledClient` |
 | Pool de connexions | Réutilisation des connexions et plafond de concurrence | `PoolInterface`, `AbstractPool`, `NoPool` |
-| Transport | Encodage/décodage du protocole et mapping des erreurs | `HttpTransport`, `TcpTransport` (prévu) |
+| Transport | Encodage/décodage du protocole et mapping des erreurs | `HttpTransport` |
 | Support | Configuration, échappement, exceptions, logs | `Support\*`, `Exceptions\*`, PSR-3 `LoggerInterface` |
 
 ## Conception fonctionnelle
@@ -124,9 +123,9 @@ $config = [
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',        // http (recommandé) ou native (en développement)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,          // port HTTP, 9000 pour Native
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -312,7 +311,6 @@ php artisan vendor:publish --tag=clickhouse-config
 use Erikwang2013\ClickHouse\Laravel\Facades\ClickHouse;
 
 ClickHouse::table('logs')->where('level', 'error')->get();
-ClickHouse::connection('native')->select('SELECT * FROM logs LIMIT 10');
 ```
 
 Commandes Artisan :
@@ -521,9 +519,9 @@ Les entrées suivantes sont des canaux SQL brut **concaténés tels quels** : y 
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',     // http (recommandé) | native (en développement)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,       // HTTP 8123, Native 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -553,7 +551,7 @@ Les entrées suivantes sont des canaux SQL brut **concaténés tels quels** : y 
 | `CLICKHOUSE_USER` | default | Nom d'utilisateur |
 | `CLICKHOUSE_PASS` | — | Mot de passe |
 | `CLICKHOUSE_TIMEOUT` | 30 | Délai de connexion (secondes) |
-| `CLICKHOUSE_HTTPS` | false | Passer en HTTPS |
+| `CLICKHOUSE_HTTPS` | false | Passer en HTTPS (mot de passe en clair si false) |
 | `CLICKHOUSE_DRIVER` | http | Type de driver |
 | `CLICKHOUSE_POOL_MIN` | 2 | Nombre minimal de connexions |
 | `CLICKHOUSE_POOL_MAX` | 16 | Nombre maximal de connexions |

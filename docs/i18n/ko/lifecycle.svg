@@ -2,7 +2,7 @@
   <title id="lifeTitle">clickhouse-php 라이프사이클</title>
   <desc id="lifeDesc">쿼리 라이프사이클 9단계: 초기화, 클라이언트 획득, 빌드, 컴파일, 풀 연결 획득, 전송, 파싱, 소비, 반환. 오른쪽은 각 단계에서 발생할 수 있는 예외, 아래는 마이그레이션 라이프사이클입니다.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}

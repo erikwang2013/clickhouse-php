@@ -2,7 +2,7 @@
   <title id="featTitle">clickhouse-php Funktionsdesign</title>
   <desc id="featDesc">Sechs Funktionsmodule: Query Builder, Schema Builder, Migrationssystem, ORM, mehrere Verbindungen und Verbindungspool, Framework-Integration, dazu Sicherheit und Ausnahmeklassen.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}
@@ -133,5 +133,5 @@
   <text class="bl" x="500" y="696">ClickHouseException als Basis, vier Subklassen</text>
   <text class="bl" x="500" y="712">Connection (inkl. Timeout) · Query (getSql) · Pool</text>
 
-  <text class="sub ctr" x="450" y="754">Alle genannten Funktionen sind vorhanden; JOIN / HAVING und Native TCP sind geplant</text>
+  <text class="sub ctr" x="450" y="754">Alle genannten Funktionen sind vorhanden; JOIN / HAVING sind geplant</text>
 </svg>

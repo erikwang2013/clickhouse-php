@@ -2,7 +2,7 @@
   <title id="featTitle">clickhouse-php 機能設計</title>
   <desc id="featDesc">六つの機能モジュール：クエリビルダー、Schema Builder、マイグレーションシステム、ORM、マルチ接続とコネクションプール、フレームワーク統合、そしてセキュリティと例外体系。</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}
@@ -133,5 +133,5 @@
   <text class="bl" x="500" y="696">ClickHouseException を基底とし、子例外は 4 種</text>
   <text class="bl" x="500" y="712">Connection（Timeout 含む）· Query（getSql）· Pool</text>
 
-  <text class="sub ctr" x="450" y="754">いずれも実装済みの機能です。JOIN / HAVING 句と Native TCP プロトコルは今後の予定</text>
+  <text class="sub ctr" x="450" y="754">いずれも実装済みの機能です。JOIN / HAVING 句は今後の予定</text>
 </svg>

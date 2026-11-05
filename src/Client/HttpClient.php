@@ -32,7 +32,7 @@ class HttpClient implements ClientInterface, StreamingClientInterface
 
     public function query(string $sql, array $bindings = []): Result
     {
-        $this->logger?->debug($this->truncate($sql), ['bindings' => $bindings]);
+        $this->log($sql, $bindings);
 
         $result = $this->transport->send($sql, $bindings);
 
@@ -62,7 +62,7 @@ class HttpClient implements ClientInterface, StreamingClientInterface
 
     public function stream(string $sql, array $bindings = []): \Generator
     {
-        $this->logger?->debug($this->truncate($sql), ['bindings' => $bindings]);
+        $this->log($sql, $bindings);
 
         if (!$this->transport instanceof StreamingTransportInterface) {
             throw new QueryException(
@@ -77,7 +77,7 @@ class HttpClient implements ClientInterface, StreamingClientInterface
 
     public function raw(string $sql, array $bindings = []): string
     {
-        $this->logger?->debug($this->truncate($sql), ['bindings' => $bindings]);
+        $this->log($sql, $bindings);
 
         if (!$this->transport instanceof StreamingTransportInterface) {
             throw new QueryException(
@@ -167,6 +167,47 @@ class HttpClient implements ClientInterface, StreamingClientInterface
         }
 
         return array_map(fn($c) => $row[$c], $columns);
+    }
+
+    /**
+     * 日志只记 SQL 形态和绑定数量，不记录绑定值；INSERT 的内联行数据同样不落日志。
+     */
+    private function log(string $sql, array $bindings): void
+    {
+        $this->logger?->debug($this->loggableSql($sql), ['bindings' => count($bindings)]);
+    }
+
+    private function loggableSql(string $sql): string
+    {
+        $original = $sql;
+        $sql = ltrim($sql);
+
+        // 跳过前导注释后再判断语句类型，避免 /* x */ INSERT 绕过脱敏
+        while ($sql !== '') {
+            if (str_starts_with($sql, '--') || str_starts_with($sql, '#')) {
+                $pos = strpos($sql, "\n");
+                if ($pos === false) {
+                    return $this->truncate($original);
+                }
+                $sql = ltrim(substr($sql, $pos + 1));
+                continue;
+            }
+            if (str_starts_with($sql, '/*')) {
+                $pos = strpos($sql, '*/');
+                if ($pos === false) {
+                    return $this->truncate($original);
+                }
+                $sql = ltrim(substr($sql, $pos + 2));
+                continue;
+            }
+            break;
+        }
+
+        if (preg_match('/^INSERT\b/i', $sql) === 1) {
+            return 'INSERT ... (values omitted from logs)';
+        }
+
+        return $this->truncate($original);
     }
 
     private function truncate(string $sql): string

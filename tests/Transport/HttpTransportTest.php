@@ -201,6 +201,19 @@ class HttpTransportTest extends TestCase
         $this->assertSame([], $transport->send('/* hint */ SELECT 1'));
     }
 
+    public function testSendAppendsFormatAfterLeadingHashComment(): void
+    {
+        $client = Mockery::mock(Client::class);
+        $client->shouldReceive('post')->once()
+            ->with('', ['body' => "# hint\nSELECT 1 FORMAT JSON"])
+            ->andReturn(new Response(200, [], '{"data":[]}'));
+
+        $transport = $this->makeTransport();
+        $this->injectClient($transport, $client);
+
+        $this->assertSame([], $transport->send("# hint\nSELECT 1"));
+    }
+
     public function testSendKeepsUserSpecifiedFormat(): void
     {
         $client = Mockery::mock(Client::class);
@@ -279,6 +292,20 @@ class HttpTransportTest extends TestCase
 
         $this->assertSame(
             "SELECT * FROM t -- was it ?\nWHERE id = 7",
+            $ref->invoke($transport, $sql, [7])
+        );
+    }
+
+    public function testBindParamsIgnoresPlaceholdersInsideHashComments(): void
+    {
+        $transport = $this->makeTransport();
+
+        $ref = new \ReflectionMethod($transport, 'bindParams');
+
+        $sql = "SELECT * FROM t # was it ?\nWHERE id = ?";
+
+        $this->assertSame(
+            "SELECT * FROM t # was it ?\nWHERE id = 7",
             $ref->invoke($transport, $sql, [7])
         );
     }

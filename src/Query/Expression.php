@@ -7,6 +7,9 @@
 
 namespace Erikwang2013\ClickHouse\Query;
 
+/**
+ * 原生 SQL 片段标记。值原样进入 SQL，禁止用用户输入构造。
+ */
 class Expression
 {
     public function __construct(

@@ -2,7 +2,7 @@
 
 PHP के लिए ClickHouse क्लाइंट। डिफ़ॉल्ट रूप से ClickHouse HTTP इंटरफ़ेस (पोर्ट 8123) से संवाद करता है; इसमें Query Builder, Schema Builder, माइग्रेशन सिस्टम और ORM अंतर्निहित हैं, और यह Laravel, ThinkPHP, Webman, Hyperf, Yii2, Yii3 के लिए अनुकूलित है।
 
-लेयर अलगाव: `Manager → ClientInterface → PoolInterface → TransportInterface` — क्लाइंट का स्वरूप, कनेक्शन पूल और ट्रांसपोर्ट प्रोटोकॉल, तीनों इंटरफ़ेस-उन्मुख हैं और बदले जा सकते हैं। Native TCP प्रोटोकॉल के लिए ट्रांसपोर्ट लेयर में जगह सुरक्षित है, अभी लागू नहीं है।
+लेयर अलगाव: `Manager → ClientInterface → PoolInterface → TransportInterface` — क्लाइंट का स्वरूप, कनेक्शन पूल और ट्रांसपोर्ट प्रोटोकॉल, तीनों इंटरफ़ेस-उन्मुख हैं और बदले जा सकते हैं।
 
 [简体中文](../../../README.md) | [English](../../../README_EN.md) | [한국어](../ko/README.md) | [Русский](../ru/README.md) | [Deutsch](../de/README.md) | [Français](../fr/README.md) | [Español](../es/README.md) | [Português](../pt/README.md) | **हिन्दी** | [العربية](../ar/README.md) | [বাংলা](../bn/README.md) | [Bahasa Indonesia](../id/README.md) | [日本語](../ja/README.md)
 
@@ -45,8 +45,7 @@ clickhouse-php/
 │   │   └── NoPool.php                  # FPM पारंपरिक मोड
 │   ├── Transport/                      # ट्रांसपोर्ट लेयर
 │   │   ├── TransportInterface.php      # send / close
-│   │   ├── HttpTransport.php           # Guzzle HTTP, पैरामीटर बाइंडिंग और FORMAT JSON
-│   │   └── TcpTransport.php            # Native TCP (नियोजित)
+│   │   └── HttpTransport.php           # Guzzle HTTP, पैरामीटर बाइंडिंग और FORMAT JSON
 │   ├── Support/                        # Config / Quoter / Arr / Pet
 │   ├── Exceptions/                     # Exception सिस्टम (1 बेस क्लास + 4 सब-क्लास)
 │   ├── Laravel/                        # ServiceProvider · Facade · Artisan कमांड
@@ -73,7 +72,7 @@ clickhouse-php/
 | बिल्डर लेयर | क्वेरी और DDL बनाता है, कोई IO नहीं | `Query\Builder`, `Schema\Builder`, `ORM\Model`, `Migration\Migrator` |
 | क्लाइंट लेयर | मल्टी-कनेक्शन प्रबंधन और निष्पादन एंट्री | `Manager`, `HttpClient`, `PooledClient` |
 | कनेक्शन पूल लेयर | कनेक्शन रीयूज़ और समवर्ती सीमा | `PoolInterface`, `AbstractPool`, `NoPool` |
-| ट्रांसपोर्ट लेयर | प्रोटोकॉल एनकोड/डिकोड और एरर मैपिंग | `HttpTransport`, `TcpTransport` (नियोजित) |
+| ट्रांसपोर्ट लेयर | प्रोटोकॉल एनकोड/डिकोड और एरर मैपिंग | `HttpTransport` |
 | सपोर्ट लेयर | कॉन्फ़िग, एस्केपिंग, Exception, लॉग | `Support\*`, `Exceptions\*`, PSR-3 `LoggerInterface` |
 
 ## फ़ीचर डिज़ाइन
@@ -124,9 +123,9 @@ $config = [
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',        // http (अनुशंसित) या native (विकासाधीन)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,          // HTTP पोर्ट, Native के लिए 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -312,7 +311,6 @@ php artisan vendor:publish --tag=clickhouse-config
 use Erikwang2013\ClickHouse\Laravel\Facades\ClickHouse;
 
 ClickHouse::table('logs')->where('level', 'error')->get();
-ClickHouse::connection('native')->select('SELECT * FROM logs LIMIT 10');
 ```
 
 Artisan कमांड:
@@ -521,9 +519,9 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',     // http (अनुशंसित) | native (विकासाधीन)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,       // HTTP 8123, Native 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -553,7 +551,7 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
 | `CLICKHOUSE_USER` | default | यूज़रनेम |
 | `CLICKHOUSE_PASS` | — | पासवर्ड |
 | `CLICKHOUSE_TIMEOUT` | 30 | कनेक्शन टाइमआउट (सेकंड) |
-| `CLICKHOUSE_HTTPS` | false | HTTPS इस्तेमाल करें या नहीं |
+| `CLICKHOUSE_HTTPS` | false | HTTPS इस्तेमाल करें या नहीं (false पर पासवर्ड सादे टेक्स्ट में जाता है) |
 | `CLICKHOUSE_DRIVER` | http | ड्राइवर टाइप |
 | `CLICKHOUSE_POOL_MIN` | 2 | न्यूनतम कनेक्शन |
 | `CLICKHOUSE_POOL_MAX` | 16 | अधिकतम कनेक्शन |

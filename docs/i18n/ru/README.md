@@ -2,7 +2,7 @@
 
 PHP-клиент для ClickHouse. По умолчанию работает через HTTP-интерфейс ClickHouse (порт 8123); включает конструктор запросов, Schema Builder, систему миграций и ORM, а также адаптеры для Laravel, ThinkPHP, Webman, Hyperf, Yii2 и Yii3.
 
-Слои разделены: `Manager → ClientInterface → PoolInterface → TransportInterface` — форма клиента, пул соединений и транспортный протокол работают через интерфейсы и могут быть заменены. Для протокола Native TCP в транспортном слое зарезервировано место, но он ещё не реализован.
+Слои разделены: `Manager → ClientInterface → PoolInterface → TransportInterface` — форма клиента, пул соединений и транспортный протокол работают через интерфейсы и могут быть заменены.
 
 [简体中文](../../../README.md) | [English](../../../README_EN.md) | [한국어](../ko/README.md) | **Русский** | [Deutsch](../de/README.md) | [Français](../fr/README.md) | [Español](../es/README.md) | [Português](../pt/README.md) | [हिन्दी](../hi/README.md) | [العربية](../ar/README.md) | [বাংলা](../bn/README.md) | [Bahasa Indonesia](../id/README.md) | [日本語](../ja/README.md)
 
@@ -45,8 +45,7 @@ clickhouse-php/
 │   │   └── NoPool.php                  # Классический режим FPM
 │   ├── Transport/                      # Транспортный слой
 │   │   ├── TransportInterface.php      # send / close
-│   │   ├── HttpTransport.php           # Guzzle HTTP, привязка параметров и FORMAT JSON
-│   │   └── TcpTransport.php            # Native TCP (в планах)
+│   │   └── HttpTransport.php           # Guzzle HTTP, привязка параметров и FORMAT JSON
 │   ├── Support/                        # Config / Quoter / Arr / Pet
 │   ├── Exceptions/                     # Иерархия исключений (1 базовый + 4 дочерних)
 │   ├── Laravel/                        # ServiceProvider · Facade · команды Artisan
@@ -73,7 +72,7 @@ clickhouse-php/
 | Слой сборки | Сборка запросов и DDL, без ввода-вывода | `Query\Builder`, `Schema\Builder`, `ORM\Model`, `Migration\Migrator` |
 | Слой клиента | Управление соединениями и точка выполнения | `Manager`, `HttpClient`, `PooledClient` |
 | Слой пула | Переиспользование соединений и лимит параллелизма | `PoolInterface`, `AbstractPool`, `NoPool` |
-| Транспортный слой | Кодирование протокола и отображение ошибок | `HttpTransport`, `TcpTransport` (в планах) |
+| Транспортный слой | Кодирование протокола и отображение ошибок | `HttpTransport` |
 | Слой поддержки | Конфигурация, экранирование, исключения, логи | `Support\*`, `Exceptions\*`, PSR-3 `LoggerInterface` |
 
 ## Возможности
@@ -124,9 +123,9 @@ $config = [
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',        // http (рекомендуется) или native (в разработке)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,          // порт HTTP, для Native — 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -312,7 +311,6 @@ php artisan vendor:publish --tag=clickhouse-config
 use Erikwang2013\ClickHouse\Laravel\Facades\ClickHouse;
 
 ClickHouse::table('logs')->where('level', 'error')->get();
-ClickHouse::connection('native')->select('SELECT * FROM logs LIMIT 10');
 ```
 
 Команды Artisan:
@@ -521,9 +519,9 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',     // http (рекомендуется) | native (в разработке)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,       // HTTP 8123, Native 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -553,7 +551,7 @@ $csv = $client->raw('SELECT * FROM logs FORMAT CSV');
 | `CLICKHOUSE_USER` | default | Имя пользователя |
 | `CLICKHOUSE_PASS` | — | Пароль |
 | `CLICKHOUSE_TIMEOUT` | 30 | Таймаут соединения (сек) |
-| `CLICKHOUSE_HTTPS` | false | Использовать HTTPS |
+| `CLICKHOUSE_HTTPS` | false | Использовать HTTPS (при false пароль передаётся открытым текстом) |
 | `CLICKHOUSE_DRIVER` | http | Тип драйвера |
 | `CLICKHOUSE_POOL_MIN` | 2 | Минимум соединений |
 | `CLICKHOUSE_POOL_MAX` | 16 | Максимум соединений |

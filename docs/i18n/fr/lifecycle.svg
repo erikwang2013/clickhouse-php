@@ -2,7 +2,7 @@
   <title id="lifeTitle">Cycle de vie de clickhouse-php</title>
   <desc id="lifeDesc">Cycle de vie d'une requête en neuf étapes : initialisation, client, construction, compilation, connexion du pool, envoi, analyse, consommation, restitution ; à droite les exceptions possibles par étape ; en bas le cycle des migrations.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}

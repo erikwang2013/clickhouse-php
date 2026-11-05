@@ -2,7 +2,7 @@
 
 Cliente ClickHouse para PHP. Por padrão se comunica pela interface HTTP do ClickHouse (porta 8123), com query builder, Schema Builder, sistema de migrações e ORM integrados, além de adaptadores para Laravel, ThinkPHP, Webman, Hyperf, Yii2 e Yii3.
 
-Camadas desacopladas: `Manager → ClientInterface → PoolInterface → TransportInterface` — o formato do cliente, o pool de conexões e o protocolo de transporte são todos orientados a interfaces e substituíveis. O protocolo Native TCP já tem lugar reservado na camada de transporte, mas ainda não foi implementado.
+Camadas desacopladas: `Manager → ClientInterface → PoolInterface → TransportInterface` — o formato do cliente, o pool de conexões e o protocolo de transporte são todos orientados a interfaces e substituíveis.
 
 [简体中文](../../../README.md) | [English](../../../README_EN.md) | [한국어](../ko/README.md) | [Русский](../ru/README.md) | [Deutsch](../de/README.md) | [Français](../fr/README.md) | [Español](../es/README.md) | **Português** | [हिन्दी](../hi/README.md) | [العربية](../ar/README.md) | [বাংলা](../bn/README.md) | [Bahasa Indonesia](../id/README.md) | [日本語](../ja/README.md)
 
@@ -45,8 +45,7 @@ clickhouse-php/
 │   │   └── NoPool.php                  # modo tradicional FPM
 │   ├── Transport/                      # camada de transporte
 │   │   ├── TransportInterface.php      # send / close
-│   │   ├── HttpTransport.php           # Guzzle HTTP, bind de parâmetros e FORMAT JSON
-│   │   └── TcpTransport.php            # Native TCP (planejado)
+│   │   └── HttpTransport.php           # Guzzle HTTP, bind de parâmetros e FORMAT JSON
 │   ├── Support/                        # Config / Quoter / Arr / Pet
 │   ├── Exceptions/                     # hierarquia de exceções (1 base + 4 subclasses)
 │   ├── Laravel/                        # ServiceProvider · Facade · comandos Artisan
@@ -73,7 +72,7 @@ Dividida em seis camadas, cada uma dependendo apenas da interface abstrata da ca
 | Construção | Monta queries e DDL, sem produzir IO | `Query\Builder`, `Schema\Builder`, `ORM\Model`, `Migration\Migrator` |
 | Cliente | Gestão de conexões e ponto de execução | `Manager`, `HttpClient`, `PooledClient` |
 | Conexões | Reuso de conexões e limite de concorrência | `PoolInterface`, `AbstractPool`, `NoPool` |
-| Transporte | Codec do protocolo e mapeamento de erros | `HttpTransport`, `TcpTransport` (planejado) |
+| Transporte | Codec do protocolo e mapeamento de erros | `HttpTransport` |
 | Suporte | Configuração, escape, exceções e logs | `Support\*`, `Exceptions\*`, PSR-3 `LoggerInterface` |
 
 ## Recursos
@@ -124,9 +123,9 @@ $config = [
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',        // http (recomendado) ou native (em desenvolvimento)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,          // porta HTTP; Native usa 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -312,7 +311,6 @@ php artisan vendor:publish --tag=clickhouse-config
 use Erikwang2013\ClickHouse\Laravel\Facades\ClickHouse;
 
 ClickHouse::table('logs')->where('level', 'error')->get();
-ClickHouse::connection('native')->select('SELECT * FROM logs LIMIT 10');
 ```
 
 Comandos Artisan:
@@ -521,9 +519,9 @@ Um `Expression` pode ser passado para `select()` (dentro do array), `where()`, `
     'default' => 'clickhouse',
     'connections' => [
         'clickhouse' => [
-            'driver'   => 'http',     // http (recomendado) | native (em desenvolvimento)
+            'driver'   => 'http', // http
             'host'     => 'localhost',
-            'port'     => 8123,       // HTTP 8123, Native 9000
+            'port'     => 8123, // HTTP
             'database' => 'default',
             'username' => 'default',
             'password' => '',
@@ -553,7 +551,7 @@ Sobre o pool de conexões: a configuração `pool` só entra em ação quando **
 | `CLICKHOUSE_USER` | default | Usuário |
 | `CLICKHOUSE_PASS` | — | Senha |
 | `CLICKHOUSE_TIMEOUT` | 30 | Timeout de conexão (segundos) |
-| `CLICKHOUSE_HTTPS` | false | Usar HTTPS ou não |
+| `CLICKHOUSE_HTTPS` | false | Usar HTTPS ou não (com false a senha vai em texto puro) |
 | `CLICKHOUSE_DRIVER` | http | Tipo de driver |
 | `CLICKHOUSE_POOL_MIN` | 2 | Conexões mínimas |
 | `CLICKHOUSE_POOL_MAX` | 16 | Conexões máximas |

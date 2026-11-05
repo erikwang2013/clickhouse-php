@@ -2,7 +2,7 @@
   <title id="lifeTitle">clickhouse-php लाइफ़साइकल</title>
   <desc id="lifeDesc">क्वेरी लाइफ़साइकल के नौ चरण: इनिशियलाइज़, क्लाइंट प्राप्ति, बिल्ड, कंपाइल, पूल से कनेक्शन, सेंड, पार्स, उपयोग, वापसी; दाईं ओर हर चरण के संभावित एक्सेप्शन; नीचे माइग्रेशन लाइफ़साइकल।</desc>
   <style>
-    text{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#1E2233}
+    text{font-family:system-ui,"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;fill:#1E2233}
     .ttl{font-size:20px;font-weight:700}
     .sub{font-size:12px;fill:#5A6172}
     .ctr{text-anchor:middle}
