@@ -334,7 +334,7 @@ return [
 ```
 
 ```php
-use think\facade\ClickHouse;
+use Erikwang2013\ClickHouse\ThinkPHP\Facade as ClickHouse;
 
 ClickHouse::table('logs')->get();
 ```
@@ -348,9 +348,9 @@ php think clickhouse:table-list
 Webman 自动加载插件配置，无需手动配置。
 
 ```php
-use Erikwang2013\ClickHouse\Webman\ClickHouse;
+use Erikwang2013\ClickHouse\Webman\ClickHouseService;
 
-ClickHouse::table('logs')->where('level', 'error')->get();
+ClickHouseService::table('logs')->where('level', 'error')->get();
 ```
 
 ### Hyperf
