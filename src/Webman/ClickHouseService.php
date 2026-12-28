@@ -27,6 +27,7 @@ class ClickHouseService
 
     public static function __callStatic(string $method, array $arguments): mixed
     {
+        self::instance();
         return ClickHouse::$method(...$arguments);
     }
 }

@@ -22,8 +22,10 @@ class PoolFactory
     ) {
     }
 
-    public function getPool(string $name = 'default'): PoolInterface
+    public function getPool(?string $name = null): PoolInterface
     {
+        $name ??= $this->config['default'] ?? 'default';
+
         if (!isset($this->pools[$name])) {
             $connectionConfig = $this->config['connections'][$name]
                 ?? throw new \RuntimeException("ClickHouse connection [{$name}] not configured.");

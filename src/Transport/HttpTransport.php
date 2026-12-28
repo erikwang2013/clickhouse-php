@@ -76,15 +76,36 @@ class HttpTransport implements TransportInterface, StreamingTransportInterface
 
             foreach ($lines as $line) {
                 if ($line !== '') {
-                    yield json_decode($line, true);
+                    yield $this->decodeStreamRow($line, $sql, $bindings);
                 }
             }
         }
 
         $buffer = trim($buffer);
         if ($buffer !== '') {
-            yield json_decode($buffer, true);
+            yield $this->decodeStreamRow($buffer, $sql, $bindings);
         }
+    }
+
+    /**
+     * 流中途出错时 ClickHouse 可能以 200 返回纯文本错误行；解析失败要抛出而不是静默 yield null。
+     */
+    private function decodeStreamRow(string $line, string $sql, array $bindings): array
+    {
+        $decoded = json_decode($line, true);
+        if (!is_array($decoded)) {
+            $truncated = mb_substr($line, 0, 500);
+            if (mb_strlen($line) > 500) {
+                $truncated .= '... (truncated)';
+            }
+            throw new QueryException(
+                'ClickHouse stream error: ' . $this->sanitize($truncated),
+                $sql,
+                $bindings,
+            );
+        }
+
+        return $decoded;
     }
 
     /**
@@ -168,6 +189,12 @@ class HttpTransport implements TransportInterface, StreamingTransportInterface
     {
         if ($default === null || !$this->needsFormatClause($sql)) {
             return $sql;
+        }
+
+        // 分号结束语句时 FORMAT 必须写在其前面，否则会被解析成多条语句拒绝
+        $sql = rtrim($sql);
+        if (str_ends_with($sql, ';')) {
+            $sql = rtrim(substr($sql, 0, -1));
         }
 
         return $sql . ' FORMAT ' . $default;

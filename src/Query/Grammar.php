@@ -103,11 +103,12 @@ class Grammar
                     $clauses[] = $prefix . Quoter::column($column) . ' ' . $not . 'IN (' . $quoted . ')';
                 }
             } elseif ($type === 'between') {
-                if (count((array) $value) !== 2) {
+                $values = array_values((array) $value);
+                if (count($values) !== 2) {
                     throw new \InvalidArgumentException('whereBetween requires exactly two values.');
                 }
                 $not = $operator === 'not between' ? 'NOT ' : '';
-                $clauses[] = $prefix . Quoter::column($column) . ' ' . $not . 'BETWEEN ' . $this->quote($value[0]) . ' AND ' . $this->quote($value[1]);
+                $clauses[] = $prefix . Quoter::column($column) . ' ' . $not . 'BETWEEN ' . $this->quote($values[0]) . ' AND ' . $this->quote($values[1]);
             } elseif ($type === 'null') {
                 $not = $operator === 'not null' ? 'NOT ' : '';
                 $clauses[] = $prefix . Quoter::column($column) . ' IS ' . $not . 'NULL';

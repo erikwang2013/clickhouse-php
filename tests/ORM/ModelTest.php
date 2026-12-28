@@ -10,6 +10,7 @@ namespace Erikwang2013\ClickHouse\Tests\ORM;
 use Erikwang2013\ClickHouse\ClickHouse;
 use Erikwang2013\ClickHouse\Client\ClientInterface;
 use Erikwang2013\ClickHouse\Client\Manager;
+use Erikwang2013\ClickHouse\Exceptions\ConnectionException;
 use Erikwang2013\ClickHouse\ORM\Collection;
 use Erikwang2013\ClickHouse\Query\Builder;
 use Erikwang2013\ClickHouse\Query\Result;
@@ -139,6 +140,13 @@ class ModelTest extends TestCase
         $this->assertStringContainsString("WHERE `level` = 'error'", $builder->toSql());
     }
 
+    public function testModelQueryThrowsConnectionExceptionWhenManagerNotInitialized(): void
+    {
+        $this->expectException(ConnectionException::class);
+        $this->expectExceptionMessage('setManager');
+        TestModel::query();
+    }
+
     public function testBaseModelWhereWithThreeArgs(): void
     {
         $this->setManagerWithClient($this->mockClient());
@@ -172,7 +180,9 @@ class ModelTest extends TestCase
     protected function tearDown(): void
     {
         $ref = new \ReflectionProperty(ClickHouse::class, 'manager');
-        $ref->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $ref->setAccessible(true);
+        }
         $ref->setValue(null, null);
         Mockery::close();
     }

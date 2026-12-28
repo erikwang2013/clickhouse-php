@@ -62,9 +62,11 @@ class Repository
 
     public function waitForMutations(int $timeoutMs = 10000): void
     {
-        $table = Quoter::value($this->table);
+        $parts = explode('.', $this->table, 2);
+        $database = isset($parts[1]) ? Quoter::value($parts[0]) : 'currentDatabase()';
+        $table = Quoter::value($parts[1] ?? $parts[0]);
         $sql = "SELECT count() AS c FROM system.mutations"
-            . " WHERE database = currentDatabase() AND table = {$table} AND is_done = 0";
+            . " WHERE database = {$database} AND table = {$table} AND is_done = 0";
         $deadline = microtime(true) + $timeoutMs / 1000;
 
         while (microtime(true) < $deadline) {

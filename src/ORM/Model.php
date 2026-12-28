@@ -38,9 +38,7 @@ abstract class Model
 
     protected function newQuery(): Builder
     {
-        $manager = ClickHouse::getManager();
-        $client = $manager->connection($this->connection);
-        return (new Builder($client))->table($this->getTable());
+        return ClickHouse::connection($this->connection)->table($this->getTable());
     }
 
     public function getTable(): string

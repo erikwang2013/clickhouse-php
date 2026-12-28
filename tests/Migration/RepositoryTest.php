@@ -116,6 +116,19 @@ class RepositoryTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
+    public function testWaitForMutationsUsesQualifiedDatabaseAndTable(): void
+    {
+        $client = $this->clientMock();
+        $client->shouldReceive('query')->once()->with(Mockery::on(function ($sql) {
+            return str_contains($sql, "database = 'analytics'")
+                && str_contains($sql, "table = 'migrations'")
+                && !str_contains($sql, "'analytics.migrations'");
+        }))->andReturn(new Result([['c' => 0]]));
+
+        (new Repository($client, 'analytics.migrations'))->waitForMutations();
+        $this->addToAssertionCount(1);
+    }
+
     public function testWaitForMutationsPollsUntilDone(): void
     {
         $client = $this->clientMock();

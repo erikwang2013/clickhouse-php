@@ -17,20 +17,21 @@ use Erikwang2013\ClickHouse\Hyperf\Pool\PoolFactory;
 class ClickHouseConnection
 {
     private ?ClientInterface $client = null;
-    private string $connectionName;
+    private ?string $connectionName = null;
 
     public function __construct(
         private PoolFactory $poolFactory,
     ) {
-        $this->connectionName = 'default';
     }
 
-    public function connection(string $name = 'default'): ClientInterface
+    public function connection(?string $name = null): ClientInterface
     {
+        if ($this->client !== null && $name !== null && $name !== $this->connectionName) {
+            $this->release();
+        }
         if ($this->client === null) {
             $this->connectionName = $name;
-            $pool = $this->poolFactory->getPool($name);
-            $this->client = $pool->get();
+            $this->client = $this->poolFactory->getPool($name)->get();
         }
         return $this->client;
     }
