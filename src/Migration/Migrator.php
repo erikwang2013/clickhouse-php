@@ -60,6 +60,10 @@ class Migrator
 
     public function rollback(?int $steps = null): array
     {
+        if ($steps !== null && $steps < 0) {
+            throw new \InvalidArgumentException('Rollback steps must be greater than or equal to 0.');
+        }
+
         $batch = $this->repository->getLastBatch();
 
         if ($batch === 0) {
@@ -94,7 +98,7 @@ class Migrator
 
     private function loadMigrations(): array
     {
-        $files = glob($this->path . '/*.php');
+        $files = glob($this->path . '/*.php') ?: [];
         sort($files, SORT_STRING);
         return array_map(fn($f) => basename($f, '.php'), $files);
     }
@@ -125,6 +129,13 @@ class Migrator
         if (!class_exists($class)) {
             throw new QueryException(
                 "Migration class [{$class}] not found in file [{$path}]",
+                $path,
+            );
+        }
+
+        if (!is_subclass_of($class, Migration::class)) {
+            throw new QueryException(
+                "Migration class [{$class}] must extend " . Migration::class,
                 $path,
             );
         }

@@ -113,6 +113,7 @@ class CollectionTest extends TestCase
         $this->assertTrue(isset($collection['x']));
         $this->assertFalse(isset($collection['y']));
         $this->assertSame(1, $collection['x']);
+        $this->assertNull($collection['y']);
     }
 
     public function testOffsetSetThrows(): void

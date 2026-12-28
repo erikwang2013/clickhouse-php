@@ -14,6 +14,7 @@ PHP के लिए ClickHouse क्लाइंट। डिफ़ॉल्�
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # स्टैटिक फ़साड एंट्री
+│   ├── Install.php                     # Webman प्लगिन इंस्टॉल/अनइंस्टॉल प्रवेश
 │   ├── Client/                         # क्लाइंट लेयर: मल्टी-कनेक्शन, डायरेक्ट / पूल्ड दो रूप
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # मल्टी-कनेक्शन प्रबंधन, लेज़ी लोड + इंस्टेंस कैश
@@ -343,7 +344,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-Webman प्लगिन कॉन्फ़िग अपने-आप लोड करता है, हाथ से कॉन्फ़िग करने की ज़रूरत नहीं।
+Webman प्लगिन के रूप में इंस्टॉल करने पर कॉन्फ़िग `config/plugin/erikwang2013/clickhouse-php/app.php` पर कॉपी होकर अपने-आप लोड होता है। कॉपी न होने पर `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php` को मैन्युअली वहाँ कॉपी करें या `CLICKHOUSE_*` एनवायरनमेंट वेरिएबल्स का उपयोग करें।
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;

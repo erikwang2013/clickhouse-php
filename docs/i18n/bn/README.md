@@ -14,6 +14,7 @@ PHP ClickHouse ক্লায়েন্ট। ডিফল্টভাবে 
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # স্ট্যাটিক ফেসাড এন্ট্রি
+│   ├── Install.php                     # Webman প্লাগইন ইনস্টল/আনইনস্টল এন্ট্রি
 │   ├── Client/                         # ক্লায়েন্ট স্তর: মাল্টি-কানেকশন, ডিরেক্ট / পুলড দুই রূপ
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # মাল্টি-কানেকশন ব্যবস্থাপনা, লেজি লোড + ইনস্ট্যান্স ক্যাশ
@@ -343,7 +344,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-Webman স্বয়ংক্রিয়ভাবে প্লাগইন কনফিগ লোড করে, ম্যানুয়াল কনফিগের দরকার নেই।
+Webman প্লাগইন হিসেবে ইনস্টল করলে কনফিগ `config/plugin/erikwang2013/clickhouse-php/app.php`-এ কপি হয়ে স্বয়ংক্রিয়ভাবে লোড হয়। কপি না হলে `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php` ম্যানুয়ালি ওই পাথে কপি করুন, অথবা `CLICKHOUSE_*` এনভায়রনমেন্ট ভেরিয়েবল ব্যবহার করুন।
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;

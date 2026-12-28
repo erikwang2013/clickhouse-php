@@ -14,6 +14,7 @@ PHP ClickHouse 클라이언트. 기본적으로 ClickHouse HTTP 인터페이스(
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # 정적 파사드 진입점
+│   ├── Install.php                     # Webman 플러그인 설치/제거 진입점
 │   ├── Client/                         # 클라이언트 계층: 다중 연결, 직결 / 풀링 두 가지 형태
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # 다중 연결 관리, 지연 로딩 + 인스턴스 캐시
@@ -343,7 +344,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-Webman 이 플러그인 설정을 자동 로드하므로 수동 설정이 필요 없습니다.
+Webman 플러그인으로 설치하면 설정이 `config/plugin/erikwang2013/clickhouse-php/app.php`로 복사되어 자동으로 로드됩니다. 복사되지 않았다면 `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php`를 수동으로 해당 경로에 복사하거나 `CLICKHOUSE_*` 환경 변수를 사용하세요.
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;

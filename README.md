@@ -16,6 +16,7 @@ PHP ClickHouse 客户端。默认通过 ClickHouse HTTP 接口（8123 端口）�
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # 静态门面入口
+│   ├── Install.php                     # Webman 插件安装 / 卸载入口
 │   ├── Client/                         # 客户端层：多连接、直连 / 池化两种形态
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # 多连接管理，懒加载 + 实例缓存
@@ -52,7 +53,7 @@ clickhouse-php/
 │   ├── Exceptions/                     # 异常体系（1 个基类 + 4 个子类）
 │   ├── Laravel/                        # ServiceProvider · Facade · Artisan 命令
 │   ├── ThinkPHP/                       # Service · Facade · 命令
-│   ├── Webman/                         # Service · 安装脚本
+│   ├── Webman/                         # Service · 配置模板
 │   ├── Hyperf/                         # ConfigProvider · 协程连接池 · 命令
 │   ├── Yii2/                           # 应用组件 · Bootstrap 自动注册
 │   └── Yii3/                           # 便捷入口（由根目录 config/ 注册进 DI）
@@ -345,7 +346,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-Webman 自动加载插件配置，无需手动配置。
+作为 Webman 插件安装时（`composer require erikwang2013/clickhouse-php` 触发安装钩子），配置会复制到 `config/plugin/erikwang2013/clickhouse-php/app.php` 并自动加载。也可以手动复制 `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php` 到该路径，或直接使用 `CLICKHOUSE_*` 环境变量。
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;

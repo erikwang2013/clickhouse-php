@@ -100,6 +100,10 @@ class HttpClient implements ClientInterface, StreamingClientInterface
         $rows = $isSingle ? [$data] : $data;
 
         $columns = array_keys($rows[0]);
+        if ($columns === []) {
+            throw new \InvalidArgumentException(sprintf('Insert row for table [%s] has no columns.', $table));
+        }
+
         $columnList = implode(', ', array_map(fn($c) => Quoter::column((string) $c), $columns));
 
         $tableQuoted = Quoter::table($table);

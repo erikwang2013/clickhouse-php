@@ -14,6 +14,7 @@ Clean layering: `Manager → ClientInterface → PoolInterface → TransportInte
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # static facade entry point
+│   ├── Install.php                     # Webman plugin install / uninstall entry
 │   ├── Client/                         # client layer: multi-connection, direct or pooled
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # multi-connection, lazy + cached instances
@@ -50,7 +51,7 @@ clickhouse-php/
 │   ├── Exceptions/                     # exception hierarchy (1 base + 4 subclasses)
 │   ├── Laravel/                        # ServiceProvider · Facade · Artisan commands
 │   ├── ThinkPHP/                       # Service · Facade · command
-│   ├── Webman/                         # Service · installer
+│   ├── Webman/                         # Service · config template
 │   ├── Hyperf/                         # ConfigProvider · coroutine pool · command
 │   ├── Yii2/                           # application component · Bootstrap auto-registration
 │   └── Yii3/                           # convenience entry point (registered via config/)
@@ -338,7 +339,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-Auto-loaded from `config/plugin/erikwang2013/clickhouse-php/app.php`.
+When installed as a Webman plugin (the install hook triggered by `composer require erikwang2013/clickhouse-php`), the config is published to `config/plugin/erikwang2013/clickhouse-php/app.php` and loaded automatically. You can also copy `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php` there manually, or rely on the `CLICKHOUSE_*` environment variables.
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;

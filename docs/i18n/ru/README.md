@@ -14,6 +14,7 @@ PHP-клиент для ClickHouse. По умолчанию работает ч�
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # Статическая точка входа (фасад)
+│   ├── Install.php                     # точка входа установки/удаления плагина Webman
 │   ├── Client/                         # Слой клиента: несколько соединений, прямой доступ / пул
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # Управление соединениями, ленивая загрузка + кэш экземпляров
@@ -343,7 +344,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-Webman сам загружает конфигурацию плагина, ручная настройка не нужна.
+При установке в качестве плагина Webman конфигурация копируется в `config/plugin/erikwang2013/clickhouse-php/app.php` и загружается автоматически. Если она не скопирована, скопируйте `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php` туда вручную или используйте переменные окружения `CLICKHOUSE_*`.
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;

@@ -14,6 +14,7 @@ Camadas desacopladas: `Manager → ClientInterface → PoolInterface → Transpo
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # entrada da facade estática
+│   ├── Install.php                     # entrada de instalação/desinstalação do plugin Webman
 │   ├── Client/                         # camada cliente: multiconexão, modos direto / pool
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # gestão de conexões, lazy load + cache de instâncias
@@ -343,7 +344,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-O Webman carrega a configuração do plugin automaticamente, sem configuração manual.
+Ao instalar como plugin do Webman, a configuração é copiada para `config/plugin/erikwang2013/clickhouse-php/app.php` e carregada automaticamente. Se não foi copiada, copie manualmente `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php` para esse caminho ou use as variáveis de ambiente `CLICKHOUSE_*`.
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;

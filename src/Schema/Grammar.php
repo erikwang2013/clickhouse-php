@@ -15,14 +15,16 @@ class Grammar
     {
         $columns = array_map(fn(Column $c) => $c->toSql(), $blueprint->columns);
         $sql = 'CREATE TABLE IF NOT EXISTS ' . $this->quoteTable($table) . ' (' . implode(', ', $columns) . ')';
-        $sql .= ' ENGINE = ' . ($blueprint->getEngine() ?? 'MergeTree');
+        $engine = $blueprint->getEngine() ?? 'MergeTree';
+        $sql .= ' ENGINE = ' . $engine;
 
         if ($partitionBy = $blueprint->getPartitionBy()) {
             $sql .= ' PARTITION BY ' . $partitionBy;
         }
         if ($orderBy = $blueprint->getOrderBy()) {
             $sql .= ' ORDER BY (' . implode(', ', $orderBy) . ')';
-        } else {
+        } elseif (stripos($engine, 'MergeTree') !== false) {
+            // ORDER BY 只有 MergeTree 家族支持（默认 tuple()），Memory/Log 等引擎带上会报错
             $sql .= ' ORDER BY tuple()';
         }
         if ($primaryKey = $blueprint->getPrimaryKey()) {

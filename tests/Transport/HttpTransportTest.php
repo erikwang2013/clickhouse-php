@@ -13,6 +13,7 @@ use Erikwang2013\ClickHouse\Support\Config;
 use Erikwang2013\ClickHouse\Transport\HttpTransport;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\PumpStream;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Utils;
@@ -134,6 +135,37 @@ class HttpTransportTest extends TestCase
         }
     }
 
+    public function testSendErrorBodyReadIsBounded(): void
+    {
+        $read = 0;
+        $remaining = 100000;
+        $body = new PumpStream(function (int $length) use (&$read, &$remaining): string|false {
+            if ($remaining <= 0) {
+                return false;
+            }
+            $chunk = str_repeat('y', min($length, 4096, $remaining));
+            $remaining -= strlen($chunk);
+            $read += strlen($chunk);
+            return $chunk;
+        });
+
+        $client = Mockery::mock(Client::class);
+        $client->shouldReceive('post')->once()
+            ->andReturn(new Response(500, [], $body));
+
+        $transport = $this->makeTransport();
+        $this->injectClient($transport, $client);
+
+        try {
+            $transport->send('SELECT 1');
+            $this->fail('expected QueryException');
+        } catch (QueryException $e) {
+            $this->assertStringEndsWith('... (truncated)', $e->getMessage());
+            // 错误预览最多只需 500 个 4 字节字符 + 1 字节判断截断，不能把整个响应体读进内存
+            $this->assertLessThanOrEqual(500 * 4 + 1, $read);
+        }
+    }
+
     public function testSendConnectExceptionThrowsConnectionException(): void
     {
         $connectException = new ConnectException('Connection refused', new Request('POST', 'http://localhost:8123/'));
@@ -241,6 +273,42 @@ class HttpTransportTest extends TestCase
 
             $this->assertSame([], $transport->send($sql), $sql);
         }
+    }
+
+    public function testSendInsertsFormatBeforeTrailingComments(): void
+    {
+        $cases = [
+            'SELECT 1 -- note' => 'SELECT 1 FORMAT JSON -- note',
+            'SELECT 1 /* note */' => 'SELECT 1 FORMAT JSON /* note */',
+            "SELECT 1;\n-- note" => "SELECT 1 FORMAT JSON\n-- note",
+            "SELECT '--x'" => "SELECT '--x' FORMAT JSON",
+        ];
+
+        foreach ($cases as $sql => $expectedBody) {
+            $client = Mockery::mock(Client::class);
+            $client->shouldReceive('post')->once()
+                ->with('', ['body' => $expectedBody])
+                ->andReturn(new Response(200, [], '{"data":[]}'));
+
+            $transport = $this->makeTransport();
+            $this->injectClient($transport, $client);
+
+            $this->assertSame([], $transport->send($sql), $sql);
+        }
+    }
+
+    public function testSendKeepsUserFormatBeforeTrailingComment(): void
+    {
+        $sql = 'SELECT 1 FORMAT CSV /* note */';
+        $client = Mockery::mock(Client::class);
+        $client->shouldReceive('post')->once()
+            ->with('', ['body' => $sql])
+            ->andReturn(new Response(200, [], "1\n"));
+
+        $transport = $this->makeTransport();
+        $this->injectClient($transport, $client);
+
+        $this->assertSame("1\n", $transport->send($sql));
     }
 
     public function testSendStreamParsesJsonLines(): void
@@ -391,6 +459,28 @@ class HttpTransportTest extends TestCase
         $this->expectException(ConnectionException::class);
         $this->expectExceptionMessage('Invalid ClickHouse port');
         $ref->invoke($transport);
+    }
+
+    public function testCreateClientRejectsNonNumericPort(): void
+    {
+        $ref = new \ReflectionMethod($this->makeTransport(), 'createClient');
+
+        foreach (['8123abc', 'abc', 8123.5, true] as $port) {
+            try {
+                $ref->invoke($this->makeTransport(['port' => $port]));
+                $this->fail('expected ConnectionException for port ' . var_export($port, true));
+            } catch (ConnectionException $e) {
+                $this->assertStringContainsString('Invalid ClickHouse port', $e->getMessage());
+            }
+        }
+    }
+
+    public function testCreateClientAcceptsNumericStringPort(): void
+    {
+        $ref = new \ReflectionMethod($this->makeTransport(['port' => '8124']), 'createClient');
+        $client = $ref->invoke($this->makeTransport(['port' => '8124']));
+
+        $this->assertSame('http://localhost:8124/', (string) $client->getConfig('base_uri'));
     }
 
     public function testCreateClientDisablesRedirects(): void

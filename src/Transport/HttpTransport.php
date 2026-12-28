@@ -165,14 +165,8 @@ class HttpTransport implements TransportInterface, StreamingTransportInterface
         $statusCode = $response->getStatusCode();
 
         if ($statusCode !== 200) {
-            $body = (string) $response->getBody();
-            $truncated = mb_substr($body, 0, 500);
-            if (mb_strlen($body) > 500) {
-                $truncated .= '... (truncated)';
-            }
-
             throw new QueryException(
-                sprintf('ClickHouse query error [%d]: %s', $statusCode, $this->sanitize($truncated)),
+                sprintf('ClickHouse query error [%d]: %s', $statusCode, $this->sanitize($this->readErrorBody($response))),
                 $sql,
                 $bindings,
                 $statusCode,
@@ -180,6 +174,30 @@ class HttpTransport implements TransportInterface, StreamingTransportInterface
         }
 
         return $response;
+    }
+
+    /**
+     * 错误响应只用于报错预览，最多读 500 个字符（UTF-8 最宽 4 字节）加 1 字节判断截断，
+     * 避免把超大错误页整段读进内存。
+     */
+    private function readErrorBody(ResponseInterface $response): string
+    {
+        $stream = $response->getBody();
+        $limit = 500 * 4 + 1;
+        $raw = '';
+
+        while (strlen($raw) < $limit && !$stream->eof()) {
+            $chunk = $stream->read($limit - strlen($raw));
+            if ($chunk === '') {
+                break;
+            }
+            $raw .= $chunk;
+        }
+
+        $truncated = strlen($raw) >= $limit || mb_strlen($raw) > 500;
+        $preview = mb_substr($raw, 0, 500);
+
+        return $truncated ? $preview . '... (truncated)' : $preview;
     }
 
     /**
@@ -191,17 +209,27 @@ class HttpTransport implements TransportInterface, StreamingTransportInterface
             return $sql;
         }
 
+        [$core, $trivia] = $this->splitTrailingTrivia($sql);
+
         // 分号结束语句时 FORMAT 必须写在其前面，否则会被解析成多条语句拒绝
-        $sql = rtrim($sql);
-        if (str_ends_with($sql, ';')) {
-            $sql = rtrim(substr($sql, 0, -1));
+        $core = rtrim($core);
+        if (str_ends_with($core, ';')) {
+            $core = rtrim(substr($core, 0, -1));
         }
 
-        return $sql . ' FORMAT ' . $default;
+        // FORMAT 必须插在尾部注释之前，否则会被行注释吞掉
+        if (trim($trivia) === '') {
+            $trivia = '';
+        } elseif (!str_contains(" \t\n\r\f\v", $trivia[0])) {
+            $trivia = ' ' . $trivia;
+        }
+
+        return $core . ' FORMAT ' . $default . $trivia;
     }
 
     private function needsFormatClause(string $sql): bool
     {
+        [$sql] = $this->splitTrailingTrivia($sql);
         $sql = ltrim($sql);
 
         // 跳过前导注释，否则 /* x */ SELECT 会被误判成非查询语句。
@@ -236,6 +264,92 @@ class HttpTransport implements TransportInterface, StreamingTransportInterface
 
         // 用户自己写了 FORMAT，别叠加
         return preg_match(self::FORMAT_CLAUSE, $sql) !== 1;
+    }
+
+    /**
+     * 把 SQL 末尾的空白与注释切出来。FORMAT 子句必须加在它们之前，
+     * 否则追加在行注释后会被当成注释内容，跟在块注释后又会重复追加。
+     *
+     * @return array{0: string, 1: string} [核心语句, 尾部空白/注释]
+     */
+    private function splitTrailingTrivia(string $sql): array
+    {
+        $length = strlen($sql);
+        $quote = null;
+        $trailingStart = null;
+        $i = 0;
+
+        while ($i < $length) {
+            $char = $sql[$i];
+
+            if ($quote !== null) {
+                if ($char === '\\') {
+                    $i += 2;
+                    continue;
+                }
+                if ($char === $quote) {
+                    if ($i + 1 < $length && $sql[$i + 1] === $quote) {
+                        $i += 2;
+                        continue;
+                    }
+                    $quote = null;
+                }
+                $i++;
+                continue;
+            }
+
+            if ($char === "'" || $char === '`' || $char === '"') {
+                $trailingStart = null;
+                $quote = $char;
+                $i++;
+                continue;
+            }
+
+            if ($char === '-' && $i + 1 < $length && $sql[$i + 1] === '-') {
+                $trailingStart ??= $i;
+                $end = strpos($sql, "\n", $i + 2);
+                if ($end === false) {
+                    break;
+                }
+                $i = $end + 1;
+                continue;
+            }
+
+            if ($char === '#') {
+                $trailingStart ??= $i;
+                $end = strpos($sql, "\n", $i + 1);
+                if ($end === false) {
+                    break;
+                }
+                $i = $end + 1;
+                continue;
+            }
+
+            if ($char === '/' && $i + 1 < $length && $sql[$i + 1] === '*') {
+                $trailingStart ??= $i;
+                $end = strpos($sql, '*/', $i + 2);
+                if ($end === false) {
+                    break;
+                }
+                $i = $end + 2;
+                continue;
+            }
+
+            if (str_contains(" \t\n\r\f\v", $char)) {
+                $trailingStart ??= $i;
+                $i++;
+                continue;
+            }
+
+            $trailingStart = null;
+            $i++;
+        }
+
+        if ($trailingStart === null) {
+            return [$sql, ''];
+        }
+
+        return [substr($sql, 0, $trailingStart), substr($sql, $trailingStart)];
     }
 
     private function createClient(): Client
@@ -277,10 +391,13 @@ class HttpTransport implements TransportInterface, StreamingTransportInterface
 
     private function validPort(mixed $port): int
     {
-        $port = (int) $port;
+        if (is_string($port) && preg_match('/^[0-9]+$/', $port) === 1) {
+            $port = (int) $port;
+        }
 
-        if ($port < 1 || $port > 65535) {
-            throw new ConnectionException("Invalid ClickHouse port [{$port}].");
+        if (!is_int($port) || $port < 1 || $port > 65535) {
+            $display = is_scalar($port) ? (string) $port : get_debug_type($port);
+            throw new ConnectionException("Invalid ClickHouse port [{$display}].");
         }
 
         return $port;

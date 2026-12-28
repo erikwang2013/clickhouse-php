@@ -14,6 +14,7 @@ Découplage par couches : `Manager → ClientInterface → PoolInterface → Tra
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # entrée de la façade statique
+│   ├── Install.php                     # point d'entrée installation/désinstallation du plugin Webman
 │   ├── Client/                         # couche client : multi-connexion, direct / pool
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # gestion multi-connexion, lazy load + cache d'instances
@@ -343,7 +344,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-Webman charge automatiquement la configuration du plugin, aucune configuration manuelle n'est nécessaire.
+Lors de l'installation en tant que plugin Webman, la configuration est copiée vers `config/plugin/erikwang2013/clickhouse-php/app.php` et chargée automatiquement. Sinon, copiez manuellement `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php` à cet emplacement ou utilisez les variables d'environnement `CLICKHOUSE_*`.
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;
