@@ -111,6 +111,13 @@ class ResultTest extends TestCase
         $this->assertSame(['id' => 1], $result[0]);
     }
 
+    public function testOffsetGetMissingKeyReturnsNull(): void
+    {
+        $result = new Result([['id' => 1]]);
+        $this->assertNull($result[5]);
+        $this->assertNull($result['missing']);
+    }
+
     public function testOffsetSetThrows(): void
     {
         $result = new Result([]);

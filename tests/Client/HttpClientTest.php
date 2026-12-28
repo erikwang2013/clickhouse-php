@@ -117,6 +117,18 @@ class HttpClientTest extends TestCase
         ]);
     }
 
+    public function testInsertRejectsRowWithoutColumns(): void
+    {
+        $transport = Mockery::mock(TransportInterface::class);
+        $transport->shouldReceive('send')->never();
+
+        $client = new HttpClient($transport, new Config([]));
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('has no columns');
+        $client->insert('t', [[]]);
+    }
+
     public function testQueryThrowsWhenBodyIsNotJson(): void
     {
         $transport = Mockery::mock(TransportInterface::class);

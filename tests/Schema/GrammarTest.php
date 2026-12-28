@@ -92,6 +92,19 @@ class GrammarTest extends TestCase
         $this->assertStringContainsString('ORDER BY tuple()', $sql);
     }
 
+    public function testCompileCreateOmitsDefaultOrderByForNonMergeTreeEngine(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint->engine('Memory');
+        $blueprint->string('name');
+
+        $sql = (new Grammar())->compileCreate('logs', $blueprint);
+        $this->assertSame(
+            'CREATE TABLE IF NOT EXISTS `logs` (`name` String) ENGINE = Memory',
+            $sql,
+        );
+    }
+
     public function testCompileCreateQuotesQualifiedTable(): void
     {
         $blueprint = $this->blueprint();

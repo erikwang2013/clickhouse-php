@@ -302,6 +302,36 @@ class MigratorTest extends TestCase
         $this->assertSame([$a, $b], $this->makeMigrator($client, $repository)->rollback(2));
     }
 
+    public function testRunRejectsClassThatIsNotAMigration(): void
+    {
+        $file = '20240101_not_a_migration_guard';
+        file_put_contents($this->dir . '/' . $file . '.php', "<?php\nclass NotAMigrationGuard {}\n");
+
+        $client = $this->clientMock();
+        $repository = $this->repositoryMock();
+        $repository->shouldReceive('getMigrations')->once()->andReturn([]);
+        $repository->shouldReceive('getLastBatch')->once()->andReturn(0);
+
+        try {
+            $this->makeMigrator($client, $repository)->run();
+            $this->fail('expected QueryException');
+        } catch (QueryException $e) {
+            $this->assertStringContainsString("Migration [{$file}] failed", $e->getMessage());
+            $this->assertStringContainsString('must extend', $e->getMessage());
+            $this->assertInstanceOf(QueryException::class, $e->getPrevious());
+        }
+    }
+
+    public function testRollbackRejectsNegativeSteps(): void
+    {
+        $client = $this->clientMock();
+        $repository = $this->repositoryMock();
+        $repository->shouldNotReceive('getLastBatch');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->makeMigrator($client, $repository)->rollback(-1);
+    }
+
     public function testRollbackReturnsEmptyWhenNoBatch(): void
     {
         $client = $this->clientMock();

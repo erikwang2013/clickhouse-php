@@ -55,7 +55,7 @@ class Collection implements \IteratorAggregate, \Countable, \ArrayAccess
     }
 
     public function offsetExists(mixed $offset): bool { return isset($this->items[$offset]); }
-    public function offsetGet(mixed $offset): mixed { return $this->items[$offset]; }
+    public function offsetGet(mixed $offset): mixed { return $this->items[$offset] ?? null; }
     public function offsetSet(mixed $offset, mixed $value): void { throw new \LogicException('Collection is read-only'); }
     public function offsetUnset(mixed $offset): void { throw new \LogicException('Collection is read-only'); }
 }
