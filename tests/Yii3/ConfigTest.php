@@ -51,7 +51,9 @@ class ConfigTest extends TestCase
         self::assertInstanceOf(Manager::class, $manager);
 
         $ref = new \ReflectionProperty(Manager::class, 'config');
-        $ref->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $ref->setAccessible(true);
+        }
 
         $expected = $this->params()[self::PACKAGE];
         self::assertSame($expected, $ref->getValue($manager));

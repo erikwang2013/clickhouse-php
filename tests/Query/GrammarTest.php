@@ -204,6 +204,17 @@ class GrammarTest extends TestCase
         );
     }
 
+    public function testCompileSelectWhereBetweenKeyedBoundsUsesValueOrder(): void
+    {
+        $grammar = new Grammar();
+        $builder = $this->createBuilder()->table('logs')
+            ->whereBetween('date', ['from' => '2024-01-01', 'to' => '2024-01-31']);
+        $this->assertSame(
+            "SELECT * FROM `logs` WHERE `date` BETWEEN '2024-01-01' AND '2024-01-31'",
+            $grammar->compileSelect($builder),
+        );
+    }
+
     public function testCompileSelectWhereBetweenInvalidCountThrows(): void
     {
         $grammar = new Grammar();

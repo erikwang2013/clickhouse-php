@@ -332,7 +332,7 @@ return [
 ```
 
 ```php
-use think\facade\ClickHouse;
+use Erikwang2013\ClickHouse\ThinkPHP\Facade as ClickHouse;
 
 ClickHouse::table('logs')->get();
 ```
@@ -346,9 +346,9 @@ php think clickhouse:table-list
 Webman স্বয়ংক্রিয়ভাবে প্লাগইন কনফিগ লোড করে, ম্যানুয়াল কনফিগের দরকার নেই।
 
 ```php
-use Erikwang2013\ClickHouse\Webman\ClickHouse;
+use Erikwang2013\ClickHouse\Webman\ClickHouseService;
 
-ClickHouse::table('logs')->where('level', 'error')->get();
+ClickHouseService::table('logs')->where('level', 'error')->get();
 ```
 
 ### Hyperf

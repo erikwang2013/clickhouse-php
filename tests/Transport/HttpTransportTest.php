@@ -228,6 +228,21 @@ class HttpTransportTest extends TestCase
         $this->assertSame("1\n", $transport->send('SELECT 1 FORMAT CSV'));
     }
 
+    public function testSendAppendsFormatBeforeTrailingSemicolon(): void
+    {
+        foreach (['SELECT 1;', 'SELECT 1;  ', "SELECT 1;\n"] as $sql) {
+            $client = Mockery::mock(Client::class);
+            $client->shouldReceive('post')->once()
+                ->with('', ['body' => 'SELECT 1 FORMAT JSON'])
+                ->andReturn(new Response(200, [], '{"data":[]}'));
+
+            $transport = $this->makeTransport();
+            $this->injectClient($transport, $client);
+
+            $this->assertSame([], $transport->send($sql), $sql);
+        }
+    }
+
     public function testSendStreamParsesJsonLines(): void
     {
         $client = Mockery::mock(Client::class);
@@ -262,6 +277,25 @@ class HttpTransportTest extends TestCase
         $this->assertCount(10000, $rows);
         $this->assertSame(['id' => 1], $rows[0]);
         $this->assertSame(['id' => 10000], $rows[9999]);
+    }
+
+    public function testSendStreamRejectsMalformedJsonLine(): void
+    {
+        $client = Mockery::mock(Client::class);
+        $client->shouldReceive('post')->once()
+            ->andReturn(new Response(200, [], Utils::streamFor("{\"id\":1}\nCode: 241. DB::Exception: bad\n")));
+
+        $transport = $this->makeTransport();
+        $this->injectClient($transport, $client);
+
+        try {
+            iterator_to_array($transport->sendStream('SELECT * FROM t WHERE id = ?', [1]), false);
+            $this->fail('expected QueryException');
+        } catch (QueryException $e) {
+            $this->assertStringContainsString('Code: 241. DB::Exception: bad', $e->getMessage());
+            $this->assertSame('SELECT * FROM t WHERE id = ?', $e->getSql());
+            $this->assertSame([1], $e->getBindings());
+        }
     }
 
     // ---- 绑定 ----
