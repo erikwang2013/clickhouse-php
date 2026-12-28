@@ -14,6 +14,7 @@ Dekopel berlapis: `Manager → ClientInterface → PoolInterface → TransportIn
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # Pintu masuk facade statis
+│   ├── Install.php                     # entri pemasangan/uninstal plugin Webman
 │   ├── Client/                         # Lapisan klien: multi-koneksi, mode langsung / pool
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # Manajemen multi-koneksi, lazy load + cache instans
@@ -343,7 +344,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-Webman memuat konfigurasi plugin secara otomatis, tanpa konfigurasi manual.
+Saat dipasang sebagai plugin Webman, konfigurasi disalin ke `config/plugin/erikwang2013/clickhouse-php/app.php` dan dimuat otomatis. Jika belum tersalin, salin `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php` secara manual ke sana atau gunakan variabel lingkungan `CLICKHOUSE_*`.
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;

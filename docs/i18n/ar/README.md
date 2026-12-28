@@ -14,6 +14,7 @@
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # مدخل الواجهة الساكنة
+│   ├── Install.php                     # مدخل تثبيت/إلغاء إضافة Webman
 │   ├── Client/                         # طبقة العميل: اتصالات متعددة، مباشر / من الحوض
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # إدارة اتصالات متعددة، تحميل كسول + تخزين النسخ
@@ -343,7 +344,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-يحمّل Webman إعداد الإضافة تلقائيًا، دون حاجة إلى إعداد يدوي.
+عند تثبيت الإضافة في Webman، تُنسخ الإعدادات إلى `config/plugin/erikwang2013/clickhouse-php/app.php` وتُحمَّل تلقائيًا. إن لم تكن منسوخة، انسخ `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php` يدويًا إلى ذلك المسار، أو استخدم متغيرات البيئة `CLICKHOUSE_*`.
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;

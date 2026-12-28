@@ -14,6 +14,7 @@ PHP 製 ClickHouse クライアント。デフォルトでは ClickHouse HTTP �
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # 静的ファサードの入口
+│   ├── Install.php                     # Webman プラグインのインストール / アンインストール入口
 │   ├── Client/                         # クライアント層：マルチ接続、直結 / プールの 2 形態
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # マルチ接続管理、遅延ロード + インスタンスキャッシュ
@@ -343,7 +344,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-Webman はプラグイン設定を自動ロードするため、手動設定は不要です。
+Webman プラグインとしてインストールすると、設定は `config/plugin/erikwang2013/clickhouse-php/app.php` にコピーされて自動でロードされます。コピーされていない場合は `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php` を手動でそのパスへコピーするか、`CLICKHOUSE_*` 環境変数を使用してください。
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;

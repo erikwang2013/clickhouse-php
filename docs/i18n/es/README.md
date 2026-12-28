@@ -14,6 +14,7 @@ Desacoplamiento por capas: `Manager → ClientInterface → PoolInterface → Tr
 clickhouse-php/
 ├── src/
 │   ├── ClickHouse.php                  # Punto de entrada de la fachada estática
+│   ├── Install.php                     # entrada de instalación/desinstalación del plugin Webman
 │   ├── Client/                         # Capa de cliente: multiconexión, modo directo / agrupado
 │   │   ├── ClientInterface.php         # query / select / insert / ping
 │   │   ├── Manager.php                 # Gestión multiconexión, carga diferida + caché de instancias
@@ -343,7 +344,7 @@ php think clickhouse:table-list
 
 ### Webman
 
-Webman carga automáticamente la configuración del plugin, sin necesidad de configurar nada a mano.
+Al instalar como plugin de Webman, la configuración se copia a `config/plugin/erikwang2013/clickhouse-php/app.php` y se carga automáticamente. Si no se copió, copia manualmente `vendor/erikwang2013/clickhouse-php/src/Webman/config/clickhouse.php` a esa ruta o usa las variables de entorno `CLICKHOUSE_*`.
 
 ```php
 use Erikwang2013\ClickHouse\Webman\ClickHouseService;
