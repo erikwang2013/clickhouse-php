@@ -33,7 +33,9 @@ class ClickHouseTest extends TestCase
     private function resetManager(): void
     {
         $ref = new \ReflectionProperty(ClickHouse::class, 'manager');
-        $ref->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $ref->setAccessible(true);
+        }
         $ref->setValue(null, null);
     }
 

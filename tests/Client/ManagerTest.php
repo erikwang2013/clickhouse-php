@@ -141,14 +141,18 @@ namespace Erikwang2013\ClickHouse\Tests\Client {
         private function configOf(Manager $manager): array
         {
             $ref = new \ReflectionProperty(Manager::class, 'config');
-            $ref->setAccessible(true);
+            if (PHP_VERSION_ID < 80100) {
+                $ref->setAccessible(true);
+            }
             return $ref->getValue($manager);
         }
 
         private function poolOf(ClientInterface $client): PoolInterface
         {
             $ref = new \ReflectionProperty(PooledClient::class, 'pool');
-            $ref->setAccessible(true);
+            if (PHP_VERSION_ID < 80100) {
+                $ref->setAccessible(true);
+            }
             return $ref->getValue($client);
         }
 

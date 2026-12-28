@@ -51,7 +51,9 @@ class AdapterTest extends TestCase
     private function resetFacade(): void
     {
         $ref = new \ReflectionProperty(Facade::class, 'manager');
-        $ref->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $ref->setAccessible(true);
+        }
         $ref->setValue(null, null);
     }
 
@@ -59,7 +61,9 @@ class AdapterTest extends TestCase
     private function managerConfig(Manager $manager): array
     {
         $ref = new \ReflectionProperty(Manager::class, 'config');
-        $ref->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $ref->setAccessible(true);
+        }
 
         return $ref->getValue($manager);
     }
