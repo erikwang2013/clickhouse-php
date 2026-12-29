@@ -84,6 +84,19 @@ class ClickHouseTest extends TestCase
         $this->assertInstanceOf(Builder::class, ClickHouse::table('logs'));
     }
 
+    public function testManagerForwardsFacadeCallsToStaticEntryPoint(): void
+    {
+        $manager = new Manager([
+            'default' => 'default',
+            'connections' => ['default' => ['driver' => 'http', 'host' => 'localhost']],
+        ]);
+
+        $builder = $manager->table('logs');
+
+        $this->assertSame('SELECT * FROM `logs`', $builder->toSql());
+        $this->assertSame($manager, ClickHouse::getManager());
+    }
+
     public function testConnectionReturnsBuilder(): void
     {
         $client = Mockery::mock(ClientInterface::class);

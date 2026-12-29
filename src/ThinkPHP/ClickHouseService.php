@@ -15,12 +15,11 @@ class ClickHouseService extends Service
 {
     public function register(): void
     {
-        $this->app->bind('clickhouse', function () {
-            $config = $this->app->config->get('clickhouse', []);
-            $manager = new Manager($config);
-            ClickHouse::setManager($manager);
-            return $manager;
-        });
+        // 应用未提供 config/clickhouse.php 时回落包内默认配置（读取 CLICKHOUSE_* 环境变量）
+        $config = $this->app->config->get('clickhouse') ?: require __DIR__ . '/config/clickhouse.php';
+        $manager = new Manager($config);
+        ClickHouse::setManager($manager);
+        $this->app->instance('clickhouse', $manager);
     }
 
     public function boot(): void
