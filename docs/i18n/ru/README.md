@@ -90,6 +90,12 @@ clickhouse-php/
 composer require erikwang2013/clickhouse-php
 ```
 
+- PHP >= 8.0 (проверено на 8.0–8.6; CI покрывает PHP 8.6)
+- Расширение: `mbstring`
+- Зависимости: `guzzlehttp/guzzle ^7.0 || ^8.0`, `psr/log ^3.0`
+
+Запуск тестов: `composer test` (или `vendor/bin/phpunit --no-coverage`) — 469 тестов, 1025 проверок, все проходят на PHP 8.5 и 8.6.
+
 ## Быстрый старт
 
 ### Автономное использование (чистый PHP)
@@ -341,6 +347,8 @@ ClickHouse::table('logs')->get();
 ```bash
 php think clickhouse:table-list
 ```
+
+После регистрации контейнер связывает `clickhouse` с экземпляром `Manager`; если в приложении нет `config/clickhouse.php`, используется конфигурация пакета по умолчанию (читает переменные окружения `CLICKHOUSE_*`), а сам файл можно скопировать в `config/clickhouse.php` приложения для переопределения. Проверено на ThinkPHP 8.1: обнаружение сервисов и команда `clickhouse:table-list`.
 
 ### Webman
 

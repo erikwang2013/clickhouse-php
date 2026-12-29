@@ -7,6 +7,7 @@
 
 namespace Erikwang2013\ClickHouse\Client;
 
+use Erikwang2013\ClickHouse\ClickHouse;
 use Erikwang2013\ClickHouse\Exceptions\ConnectionException;
 use Erikwang2013\ClickHouse\Pool\PoolInterface;
 use Erikwang2013\ClickHouse\Pool\SwoolePool;
@@ -77,6 +78,18 @@ class Manager
     public function client(?string $name = null): ClientInterface
     {
         return $this->connection($name);
+    }
+
+    /**
+     * 框架门面（Laravel / ThinkPHP）从容器拿到的是 Manager，转发 ClickHouse::table() 等静态入口。
+     */
+    public function __call(string $name, array $arguments): mixed
+    {
+        if (ClickHouse::getManager() !== $this) {
+            ClickHouse::setManager($this);
+        }
+
+        return ClickHouse::$name(...$arguments);
     }
 
     public function connection(?string $name = null): ClientInterface

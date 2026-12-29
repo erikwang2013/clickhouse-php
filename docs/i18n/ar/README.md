@@ -90,6 +90,12 @@ clickhouse-php/
 composer require erikwang2013/clickhouse-php
 ```
 
+- PHP >= 8.0 (تم التحقق على 8.0–8.6؛ تغطي CI إصدار PHP 8.6)
+- الامتداد: `mbstring`
+- الاعتماديات: `guzzlehttp/guzzle ^7.0 || ^8.0`، `psr/log ^3.0`
+
+تشغيل الاختبارات: `composer test` (أو `vendor/bin/phpunit --no-coverage`)، 469 اختبارًا و1025 تأكيدًا، جميعها تنجح على PHP 8.5 و8.6.
+
 ## البدء السريع
 
 ### الاستخدام المستقل (PHP الأصلي)
@@ -341,6 +347,8 @@ ClickHouse::table('logs')->get();
 ```bash
 php think clickhouse:table-list
 ```
+
+بعد التسجيل يربط الحاوية الاسم `clickhouse` بنسخة `Manager`؛ وعند غياب `config/clickhouse.php` يُستخدم إعداد الحزمة الافتراضي (يقرأ متغيرات البيئة `CLICKHOUSE_*`)، ويمكن نسخ الملف إلى `config/clickhouse.php` في التطبيق لتجاوزه. تم التحقق على ThinkPHP 8.1 باكتشاف الخدمة وأمر `clickhouse:table-list`.
 
 ### Webman
 

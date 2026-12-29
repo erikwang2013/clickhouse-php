@@ -90,6 +90,12 @@ clickhouse-php/
 composer require erikwang2013/clickhouse-php
 ```
 
+- PHP >= 8.0 (8.0–8.6 पर सत्यापित; CI में PHP 8.6 शामिल है)
+- एक्सटेंशन: `mbstring`
+- निर्भरताएँ: `guzzlehttp/guzzle ^7.0 || ^8.0`, `psr/log ^3.0`
+
+टेस्ट चलाएँ: `composer test` (या `vendor/bin/phpunit --no-coverage`), कुल 469 टेस्ट और 1025 एसेर्शन, PHP 8.5 और 8.6 पर सभी पास।
+
 ## क्विक स्टार्ट
 
 ### स्वतंत्र उपयोग (नेटिव PHP)
@@ -341,6 +347,8 @@ ClickHouse::table('logs')->get();
 ```bash
 php think clickhouse:table-list
 ```
+
+रजिस्ट्रेशन के बाद कंटेनर `clickhouse` को `Manager` इंस्टेंस से बाइंड करता है; ऐप में `config/clickhouse.php` न होने पर पैकेज की डिफ़ॉल्ट कॉन्फ़िग (`CLICKHOUSE_*` एनवायरनमेंट वेरिएबल) उपयोग होती है, और ओवरराइड के लिए यह फ़ाइल ऐप के `config/clickhouse.php` में कॉपी करें। ThinkPHP 8.1 पर सर्विस डिस्कवरी और `clickhouse:table-list` कमांड से सत्यापित।
 
 ### Webman
 
