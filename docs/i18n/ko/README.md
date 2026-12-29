@@ -90,6 +90,12 @@ clickhouse-php/
 composer require erikwang2013/clickhouse-php
 ```
 
+- PHP >= 8.0 (8.0–8.6 검증 완료, CI는 PHP 8.6까지 포함)
+- 확장: `mbstring`
+- 의존성: `guzzlehttp/guzzle ^7.0 || ^8.0`, `psr/log ^3.0`
+
+테스트 실행: `composer test`(또는 `vendor/bin/phpunit --no-coverage`), 469개 테스트·1025개 어서션, PHP 8.5와 8.6에서 모두 통과.
+
 ## 빠른 시작
 
 ### 단독 사용(네이티브 PHP)
@@ -341,6 +347,8 @@ ClickHouse::table('logs')->get();
 ```bash
 php think clickhouse:table-list
 ```
+
+서비스를 등록하면 컨테이너가 `clickhouse`를 `Manager` 인스턴스에 바인딩합니다. 앱에 `config/clickhouse.php`가 없으면 패키지 기본 설정(`CLICKHOUSE_*` 환경 변수)을 사용하며, 앱의 `config/clickhouse.php`로 복사해 덮어쓸 수 있습니다. ThinkPHP 8.1에서 서비스 디스커버리와 `clickhouse:table-list` 명령을 검증했습니다.
 
 ### Webman
 

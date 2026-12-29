@@ -92,6 +92,12 @@ clickhouse-php/
 composer require erikwang2013/clickhouse-php
 ```
 
+- PHP >= 8.0（已在 8.0–8.6 验证，CI 覆盖 PHP 8.6）
+- 扩展：`mbstring`
+- 依赖：`guzzlehttp/guzzle ^7.0 || ^8.0`、`psr/log ^3.0`
+
+运行测试：`composer test`（或 `vendor/bin/phpunit --no-coverage`），共 469 个测试、1025 条断言，在 PHP 8.5 与 8.6 下全部通过。
+
 ## 快速开始
 
 ### 独立使用（原生 PHP）
@@ -343,6 +349,8 @@ ClickHouse::table('logs')->get();
 ```bash
 php think clickhouse:table-list
 ```
+
+服务注册后容器中绑定 `clickhouse` 为 `Manager` 实例；未提供 `config/clickhouse.php` 时自动使用包内默认配置（读取 `CLICKHOUSE_*` 环境变量），也可将该文件复制到应用的 `config/clickhouse.php` 覆盖。已在 ThinkPHP 8.1 下验证服务发现与 `clickhouse:table-list` 命令。
 
 ### Webman
 

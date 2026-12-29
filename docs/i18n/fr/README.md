@@ -90,6 +90,12 @@ Six couches de haut en bas, chacune ne dépendant que de l'interface abstraite d
 composer require erikwang2013/clickhouse-php
 ```
 
+- PHP >= 8.0 (vérifié sur 8.0–8.6 ; la CI couvre PHP 8.6)
+- Extension : `mbstring`
+- Dépendances : `guzzlehttp/guzzle ^7.0 || ^8.0`, `psr/log ^3.0`
+
+Lancer les tests : `composer test` (ou `vendor/bin/phpunit --no-coverage`), 469 tests, 1025 assertions, tous au vert sur PHP 8.5 et 8.6.
+
 ## Démarrage rapide
 
 ### Utilisation autonome (PHP natif)
@@ -341,6 +347,8 @@ ClickHouse::table('logs')->get();
 ```bash
 php think clickhouse:table-list
 ```
+
+Après l'enregistrement, le conteneur lie `clickhouse` à l'instance `Manager` ; sans `config/clickhouse.php` dans l'application, la configuration par défaut du paquet est utilisée (variables d'environnement `CLICKHOUSE_*`), et ce fichier peut être copié dans `config/clickhouse.php` de l'application pour la surcharger. Vérifié sur ThinkPHP 8.1 avec la découverte de services et la commande `clickhouse:table-list`.
 
 ### Webman
 

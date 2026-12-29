@@ -90,6 +90,12 @@ Von oben nach unten in sechs Schichten gegliedert; jede Schicht hängt nur von d
 composer require erikwang2013/clickhouse-php
 ```
 
+- PHP >= 8.0 (verifiziert auf 8.0–8.6; CI deckt PHP 8.6 ab)
+- Erweiterung: `mbstring`
+- Abhängigkeiten: `guzzlehttp/guzzle ^7.0 || ^8.0`, `psr/log ^3.0`
+
+Tests ausführen: `composer test` (oder `vendor/bin/phpunit --no-coverage`) – 469 Tests, 1025 Assertions, alle erfolgreich auf PHP 8.5 und 8.6.
+
 ## Schnellstart
 
 ### Standalone-Nutzung (reines PHP)
@@ -341,6 +347,8 @@ ClickHouse::table('logs')->get();
 ```bash
 php think clickhouse:table-list
 ```
+
+Nach der Registrierung bindet der Container `clickhouse` an die `Manager`-Instanz. Ohne `config/clickhouse.php` in der Anwendung gilt die Paket-Standardkonfiguration (liest `CLICKHOUSE_*`-Umgebungsvariablen); zum Überschreiben die Datei nach `config/clickhouse.php` der Anwendung kopieren. Auf ThinkPHP 8.1 mit Service-Discovery und dem Befehl `clickhouse:table-list` verifiziert.
 
 ### Webman
 

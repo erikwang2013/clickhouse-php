@@ -90,6 +90,12 @@ Terbagi menjadi enam lapisan dari atas ke bawah, setiap lapisan hanya bergantung
 composer require erikwang2013/clickhouse-php
 ```
 
+- PHP >= 8.0 (terverifikasi pada 8.0–8.6; CI mencakup PHP 8.6)
+- Ekstensi: `mbstring`
+- Dependensi: `guzzlehttp/guzzle ^7.0 || ^8.0`, `psr/log ^3.0`
+
+Jalankan tes: `composer test` (atau `vendor/bin/phpunit --no-coverage`), 469 tes, 1025 asersi, semuanya lulus di PHP 8.5 dan 8.6.
+
 ## Mulai Cepat
 
 ### Penggunaan Mandiri (PHP native)
@@ -341,6 +347,8 @@ ClickHouse::table('logs')->get();
 ```bash
 php think clickhouse:table-list
 ```
+
+Setelah registrasi, container mengikat `clickhouse` ke instance `Manager`; bila aplikasi tidak memiliki `config/clickhouse.php`, konfigurasi default paket dipakai (membaca variabel lingkungan `CLICKHOUSE_*`), dan file tersebut dapat disalin ke `config/clickhouse.php` aplikasi untuk menimpanya. Terverifikasi pada ThinkPHP 8.1 dengan service discovery dan perintah `clickhouse:table-list`.
 
 ### Webman
 
